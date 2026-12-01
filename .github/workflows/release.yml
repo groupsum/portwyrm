@@ -83,7 +83,17 @@ jobs:
         with:
           ref: ${{ needs.source.outputs.sha }}
       - uses: astral-sh/setup-uv@v10.0.0
+        with:
+          python-version: "3.12"
       - run: uv build
+      - name: Verify the wheel with dependencies from public PyPI
+        run: |
+          uv venv --seed "$RUNNER_TEMP/portwyrm-wheel"
+          python="$RUNNER_TEMP/portwyrm-wheel/bin/python"
+          "$python" -m pip --isolated install --index-url https://pypi.org/simple dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$python" -m pip check
+          "$python" -c 'from portwyrm.api.app import create_app; from portwyrm.runtime import quic_router'
       - uses: actions/upload-artifact@v7.0.1
         with:
           name: python-distributions
