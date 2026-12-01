@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portwyrm"
-version = "0.1.0a31"
+version = "0.1.0a32"
 description = "A self-hosted, npmctl-compatible reverse proxy control plane and UI."
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -18,22 +18,8 @@ dependencies = [
   "pyjwt[crypto]>=2.10,<3",
   "pyotp>=2.9,<3",
   "sqlalchemy>=2.0.51,<3",
-  # The standalone auth packages are source-pinned together because their
-  # current registry artifacts are incomplete/internally inconsistent.
-  "tigrbl-attestation-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-attestation-contracts",
-  "tigrbl-claim-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-claim-contracts",
-  "tigrbl-did-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-did-contracts",
-  "tigrbl-digital-credential-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-digital-credential-contracts",
-  "tigrbl-identity-assurance-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-identity-assurance-contracts",
-  "tigrbl-identity-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-identity-contracts",
-  "tigrbl-identity-core @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/00-primitives/tigrbl-identity-core",
-  "tigrbl-public-key-authentication-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-public-key-authentication-contracts",
-  "tigrbl-replay-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-replay-contracts",
-  "tigrbl-security-event-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-security-event-contracts",
-  "tigrbl-security-trust-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-security-trust-contracts",
-  "tigrbl-secret-hashing-bcrypt-provider @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/20-providers/tigrbl-secret-hashing-bcrypt-provider",
-  "tigrbl-token-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-token-contracts",
-  "tigrbl-workload-identity-contracts @ git+https://github.com/tigrbl/tigrbl_auth.git@fab4fc93d161c5d1d41f1afebf9306dec0e46578#subdirectory=pkgs/02-contracts/tigrbl-workload-identity-contracts",
+  "tba-contracts-identity==0.4.0.dev2",
+  "tba-provider-secret-hashing-bcrypt==0.1.0",
   "tigrbl[postgres]>=0.4.4,<0.5",
   "uvicorn>=0.35,<1",
 ]
@@ -53,6 +39,7 @@ Issues = "https://github.com/groupsum/portwyrm/issues"
 
 [dependency-groups]
 dev = [
+  "aioquic>=1.3,<2",
   "httpx>=0.28,<1",
   "pytest>=9.0.3,<10",
   "ruff>=0.12,<1",

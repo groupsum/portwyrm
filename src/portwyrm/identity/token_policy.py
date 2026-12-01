@@ -6,7 +6,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from tigrbl_identity_contracts import ScopeMatcherPort, ScopeMatchRequest, ScopeMatchResult
+from tba_contracts_identity.authorization_scopes import (
+    ScopeMatcherPort,
+    ScopeMatchRequest,
+    ScopeMatchResult,
+)
 
 from .permissions import PERMISSION_ACTIONS, PermissionAction, permission_allows
 

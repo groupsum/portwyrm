@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import http.client
@@ -18,16 +19,155 @@ import urllib.request
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
+from aioquic.asyncio import QuicConnectionProtocol, connect
+from aioquic.h3.connection import H3_ALPN, H3Connection
+from aioquic.h3.events import HeadersReceived
+from aioquic.quic.configuration import QuicConfiguration
+from aioquic.quic.events import QuicEvent
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import NameOID
 from websockets.sync.server import serve
 
 pytestmark = pytest.mark.skipif(
     os.getenv("PORTWYRM_RUN_DOCKER_TESTS") != "1",
     reason="set PORTWYRM_RUN_DOCKER_TESTS=1 to run real container protocols",
 )
+
+
+class _HTTP3Client(QuicConnectionProtocol):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.http = H3Connection(self._quic)
+        self.response: asyncio.Future[dict[bytes, bytes]] = (
+            asyncio.get_running_loop().create_future()
+        )
+
+    def quic_event_received(self, event: QuicEvent) -> None:
+        for message in self.http.handle_event(event):
+            if isinstance(message, HeadersReceived) and not self.response.done():
+                self.response.set_result(dict(message.headers))
+
+
+async def _http3_status(port: int, host: str, certificate: Path) -> bytes:
+    config = QuicConfiguration(
+        is_client=True, alpn_protocols=H3_ALPN, server_name=host, cafile=str(certificate)
+    )
+    async with (
+        asyncio.timeout(10),
+        connect("127.0.0.1", port, configuration=config, create_protocol=_HTTP3Client) as client,
+    ):
+        stream = client._quic.get_next_available_stream_id()
+        client.http.send_headers(
+            stream,
+            [
+                (b":method", b"GET"),
+                (b":scheme", b"https"),
+                (b":authority", host.encode()),
+                (b":path", b"/"),
+            ],
+            end_stream=True,
+        )
+        client.transmit()
+        return (await client.response)[b":status"]
+
+
+@pytest.mark.parametrize("listener", ["8443/udp", "8444/udp"], ids=["nginx", "sni-passthrough"])
+def test_container_serves_http3_with_explicit_quic_configuration(
+    tmp_path: Path, listener: str
+) -> None:
+    image = os.getenv("PORTWYRM_TEST_IMAGE", "portwyrm:s1-test")
+    container = f"portwyrm-http3-{uuid.uuid4().hex[:10]}"
+    host = "backend.example.test"
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, host)])
+    now = datetime.now(UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=5))
+        .not_valid_after(now + timedelta(hours=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName(host)]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "cert.pem"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    (tmp_path / "key.pem").write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    (tmp_path / "nginx.conf").write_text(
+        f"""events {{}}
+http {{
+    server {{
+        listen 8443 quic reuseport;
+        server_name {host};
+        ssl_certificate /smoke/cert.pem;
+        ssl_certificate_key /smoke/key.pem;
+        ssl_protocols TLSv1.3;
+        location / {{ return 200; }}
+    }}
+}}
+""",
+        encoding="utf-8",
+    )
+    (tmp_path / "routes.json").write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "listeners": [
+                    {
+                        "listen_address": "0.0.0.0",
+                        "incoming_port": 8444,
+                        "routes": [
+                            {
+                                "server_name": host,
+                                "alpn": "h3",
+                                "target": "127.0.0.1",
+                                "target_port": 8443,
+                                "idle_timeout_seconds": 30,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    try:
+        _docker(
+            "run",
+            "-d",
+            "--name",
+            container,
+            "-p",
+            f"127.0.0.1::{listener}",
+            "--mount",
+            f"type=bind,source={tmp_path},target=/smoke,readonly",
+            "--entrypoint",
+            "sh",
+            image,
+            "-ec",
+            "nginx -c /smoke/nginx.conf; "
+            "exec python -m portwyrm.runtime.quic_router --config /smoke/routes.json --port 8444",
+        )
+        port = _published_port(container, listener)
+        assert asyncio.run(_http3_status(port, host, cert_path)) == b"200"
+    finally:
+        _docker("rm", "-f", container, check=False)
 
 
 def test_namecheap_renewal_reloads_the_certificate_served_by_nginx() -> None:
