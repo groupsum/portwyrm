@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portwyrm"
-version = "0.1.0a32"
+version = "0.1.0a33"
 description = "A self-hosted, npmctl-compatible reverse proxy control plane and UI."
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -20,7 +20,23 @@ dependencies = [
   "sqlalchemy>=2.0.51,<3",
   "tba-contracts-identity==0.4.0.dev2",
   "tba-provider-secret-hashing-bcrypt==0.1.0",
-  "tigrbl[postgres]>=0.4.4,<0.5",
+  # The facade leaves its split packages unpinned. Keep public wheel installs
+  # on the same tested framework versions as the locked environment.
+  "tigrbl[postgres]==0.4.4",
+  "tigrbl-atoms==0.4.4",
+  "tigrbl-base==0.4.4",
+  "tigrbl-canon==0.4.4",
+  "tigrbl-concrete==0.4.4",
+  "tigrbl-core==0.4.4",
+  "tigrbl-kernel==0.4.4",
+  "tigrbl-ops-olap==0.4.4",
+  "tigrbl-ops-oltp==0.4.4",
+  "tigrbl-ops-realtime==0.4.4",
+  "tigrbl-ops-webtransport==0.4.5.dev5",
+  "tigrbl-orm==0.4.4",
+  "tigrbl-runtime==0.4.4",
+  "tigrbl-spec==0.4.4",
+  "tigrbl-typing==0.4.4",
   "uvicorn>=0.35,<1",
 ]
 

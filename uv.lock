@@ -752,7 +752,7 @@ wheels = [
 
 [[package]]
 name = "portwyrm"
-version = "0.1.0a32"
+version = "0.1.0a33"
 source = { editable = "." }
 dependencies = [
     { name = "argon2-cffi" },
@@ -765,6 +765,20 @@ dependencies = [
     { name = "tba-contracts-identity" },
     { name = "tba-provider-secret-hashing-bcrypt" },
     { name = "tigrbl", extra = ["postgres"] },
+    { name = "tigrbl-atoms" },
+    { name = "tigrbl-base" },
+    { name = "tigrbl-canon" },
+    { name = "tigrbl-concrete" },
+    { name = "tigrbl-core" },
+    { name = "tigrbl-kernel" },
+    { name = "tigrbl-ops-olap" },
+    { name = "tigrbl-ops-oltp" },
+    { name = "tigrbl-ops-realtime" },
+    { name = "tigrbl-ops-webtransport" },
+    { name = "tigrbl-orm" },
+    { name = "tigrbl-runtime" },
+    { name = "tigrbl-spec" },
+    { name = "tigrbl-typing" },
     { name = "uvicorn" },
 ]
 
@@ -789,7 +803,21 @@ requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.0.51,<3" },
     { name = "tba-contracts-identity", specifier = "==0.4.0.dev2" },
     { name = "tba-provider-secret-hashing-bcrypt", specifier = "==0.1.0" },
-    { name = "tigrbl", extras = ["postgres"], specifier = ">=0.4.4,<0.5" },
+    { name = "tigrbl", extras = ["postgres"], specifier = "==0.4.4" },
+    { name = "tigrbl-atoms", specifier = "==0.4.4" },
+    { name = "tigrbl-base", specifier = "==0.4.4" },
+    { name = "tigrbl-canon", specifier = "==0.4.4" },
+    { name = "tigrbl-concrete", specifier = "==0.4.4" },
+    { name = "tigrbl-core", specifier = "==0.4.4" },
+    { name = "tigrbl-kernel", specifier = "==0.4.4" },
+    { name = "tigrbl-ops-olap", specifier = "==0.4.4" },
+    { name = "tigrbl-ops-oltp", specifier = "==0.4.4" },
+    { name = "tigrbl-ops-realtime", specifier = "==0.4.4" },
+    { name = "tigrbl-ops-webtransport", specifier = "==0.4.5.dev5" },
+    { name = "tigrbl-orm", specifier = "==0.4.4" },
+    { name = "tigrbl-runtime", specifier = "==0.4.4" },
+    { name = "tigrbl-spec", specifier = "==0.4.4" },
+    { name = "tigrbl-typing", specifier = "==0.4.4" },
     { name = "uvicorn", specifier = ">=0.35,<1" },
 ]
 
