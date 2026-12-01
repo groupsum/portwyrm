@@ -7,6 +7,32 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "aioquic"
+version = "1.9.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "certifi" },
+    { name = "cryptography" },
+    { name = "pylsqpack" },
+    { name = "pyopenssl" },
+    { name = "service-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f7/8b/8527007b92a7dd5490fe707906328321788900034599831c2a58e10899b0/aioquic-1.9.2.tar.gz", hash = "sha256:badbe512bc69f45e52414159a050140eab0f7ba3f91aab228e55dfa42f409504", size = 292913, upload-time = "2026-11-24T13:15:59.782Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/31/1f0ce819cb721b0f1716fcea3b6d81be0da2c41ea5575d67e4fa19c5aeda/aioquic-1.9.2-cp310-abi3-macosx_10_9_x86_64.whl", hash = "sha256:33a0392eb4346e84fd2144edacc25d8e9567dd5ebba9b82a3458df203efdc042", size = 135148, upload-time = "2026-11-24T13:15:44.172Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/34/69e64d28dbce6b1c92457bb0fea6f77d1dd7fd083b17c226a35a794e3518/aioquic-1.9.2-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:ac319ea6d84a023dfe565b4119fa6eb47129693fb67e19dc5b441152db026605", size = 135612, upload-time = "2026-11-24T13:15:45.742Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/70/667ca883e9d771d25e60e29cc325776358666c49c6c08ad7e043f03da3ff/aioquic-1.9.2-cp310-abi3-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:55241ece2e040015c36ecb78b018f14f3719fcfa81179e394609581b765e1ade", size = 142557, upload-time = "2026-11-24T13:15:46.996Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/76/b43b65546df4cd704761f3e1fd31773ff09dd78389706652f84112fe8f12/aioquic-1.9.2-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a0d333505cdaf1b8a2edc9b82ea4476e3182ee34ae87ee68d250e8d8d718b308", size = 145033, upload-time = "2026-11-24T13:15:48.514Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/a7/8897bab1ac3c180187b34c7ff5cd350c027fe38a3b9fbccc21b6a9cbc433/aioquic-1.9.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:97569cd13011d7b0046bbc8baa20732fd5b6f6f2c5dbc8d622e9431661a44b40", size = 143603, upload-time = "2026-11-24T13:15:49.731Z" },
+    { url = "https://files.pythonhosted.org/packages/76/bf/408a4e2c4ccb4932505f6ac950b39cfc799132d5dc58387d3cd458b5c0b4/aioquic-1.9.2-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:fe18cda1b3af5ab7e892f144aee33838d3a347ffd445f71338c291394310749a", size = 144708, upload-time = "2026-11-24T13:15:51.221Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/ee/bcac04e871311d28d566151c1672b473612013209d3cdd2c97b576d1460f/aioquic-1.9.2-cp310-abi3-musllinux_1_2_i686.whl", hash = "sha256:599cf3c4fcde8b5c78129f3712ce5659e5e7a49b48e270e5097aa43fb5fa570c", size = 143169, upload-time = "2026-11-24T13:15:52.466Z" },
+    { url = "https://files.pythonhosted.org/packages/57/a8/f9b7afb16710dfb946d64b57918865de51dd9bbbcf6033003027366f118c/aioquic-1.9.2-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:5b807a47a97d464df00896c889df3d5f07d8359c06d42ce8b5e3d0044897bcb0", size = 143852, upload-time = "2026-11-24T13:15:53.756Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/0d/208799ad72df825347122b35bf65ab6c5f38e43ff77364413b950eef71d9/aioquic-1.9.2-cp310-abi3-win32.whl", hash = "sha256:068b01eb65905ccacf337b99488752de9793143c0f08588aa5e6aef39dcb1b1b", size = 137432, upload-time = "2026-11-24T13:15:55.12Z" },
+    { url = "https://files.pythonhosted.org/packages/52/4e/c876e80038d49a4a5c39aa465959ebefcaed045b3a9839d92f0debbb0508/aioquic-1.9.2-cp310-abi3-win_amd64.whl", hash = "sha256:acfb3141e1747f6f1ce6e9213a8c53cf318ef8b2068411aa60480bcf6f7ea9a9", size = 137957, upload-time = "2026-11-24T13:15:56.882Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/af/d9436d3083b64eb1a0bae0589490add0d7d51d9b965576eb13c6572b1aa3/aioquic-1.9.2-cp310-abi3-win_arm64.whl", hash = "sha256:2036fe7e989df4da4ee132877072090436b405f933389b635ea22170cdf2bdf9", size = 137855, upload-time = "2026-11-24T13:15:58.306Z" },
+]
+
+[[package]]
 name = "aiosqlite"
 version = "0.22.1"
 source = { registry = "https://pypi.org/simple" }
@@ -726,7 +752,7 @@ wheels = [
 
 [[package]]
 name = "portwyrm"
-version = "0.1.0a31"
+version = "0.1.0a32"
 source = { editable = "." }
 dependencies = [
     { name = "argon2-cffi" },
@@ -736,26 +762,15 @@ dependencies = [
     { name = "pyjwt", extra = ["crypto"] },
     { name = "pyotp" },
     { name = "sqlalchemy" },
+    { name = "tba-contracts-identity" },
+    { name = "tba-provider-secret-hashing-bcrypt" },
     { name = "tigrbl", extra = ["postgres"] },
-    { name = "tigrbl-attestation-contracts" },
-    { name = "tigrbl-claim-contracts" },
-    { name = "tigrbl-did-contracts" },
-    { name = "tigrbl-digital-credential-contracts" },
-    { name = "tigrbl-identity-assurance-contracts" },
-    { name = "tigrbl-identity-contracts" },
-    { name = "tigrbl-identity-core" },
-    { name = "tigrbl-public-key-authentication-contracts" },
-    { name = "tigrbl-replay-contracts" },
-    { name = "tigrbl-secret-hashing-bcrypt-provider" },
-    { name = "tigrbl-security-event-contracts" },
-    { name = "tigrbl-security-trust-contracts" },
-    { name = "tigrbl-token-contracts" },
-    { name = "tigrbl-workload-identity-contracts" },
     { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "aioquic" },
     { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
@@ -772,26 +787,15 @@ requires-dist = [
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10,<3" },
     { name = "pyotp", specifier = ">=2.9,<3" },
     { name = "sqlalchemy", specifier = ">=2.0.51,<3" },
+    { name = "tba-contracts-identity", specifier = "==0.4.0.dev2" },
+    { name = "tba-provider-secret-hashing-bcrypt", specifier = "==0.1.0" },
     { name = "tigrbl", extras = ["postgres"], specifier = ">=0.4.4,<0.5" },
-    { name = "tigrbl-attestation-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-attestation-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-claim-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-claim-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-did-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-did-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-digital-credential-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-digital-credential-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-identity-assurance-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-identity-assurance-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-identity-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-identity-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-identity-core", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F00-primitives%2Ftigrbl-identity-core&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-public-key-authentication-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-public-key-authentication-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-replay-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-replay-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-secret-hashing-bcrypt-provider", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F20-providers%2Ftigrbl-secret-hashing-bcrypt-provider&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-security-event-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-security-event-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-security-trust-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-security-trust-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-token-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-token-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
-    { name = "tigrbl-workload-identity-contracts", git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-workload-identity-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578" },
     { name = "uvicorn", specifier = ">=0.35,<1" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "aioquic", specifier = ">=1.3,<2" },
     { name = "httpx", specifier = ">=0.28,<1" },
     { name = "pytest", specifier = ">=9.0.3,<10" },
     { name = "ruff", specifier = ">=0.12,<1" },
@@ -1021,6 +1025,38 @@ crypto = [
 ]
 
 [[package]]
+name = "pylsqpack"
+version = "1.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/ad/374451e432655be7c3359a3582fc8d1089b6faff02827c740d379635c746/pylsqpack-1.1.3.tar.gz", hash = "sha256:cd4de1c914be239e99b6251f0c03ceeca5fe4d19dc67b727e921dcf3d3587d4d", size = 684355, upload-time = "2026-11-24T13:09:31.004Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/03/4fa26cfaa04418be035d163f417a6001981de2baa66a418c8f7603a4de19/pylsqpack-1.1.3-cp310-abi3-macosx_10_9_x86_64.whl", hash = "sha256:11242dfb87124853c1af0931dc766c34f99e000ceca9cf1912883297b19509c5", size = 167394, upload-time = "2026-11-24T13:09:15.427Z" },
+    { url = "https://files.pythonhosted.org/packages/33/9b/08f11df22548f57e982779c85d35b35d0ec68c7a50252e5123b5192f6e40/pylsqpack-1.1.3-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:b220afff798cf59baf15489a4f1bd8d5f167d0f3224695380b767e8dffe8316b", size = 173224, upload-time = "2026-11-24T13:09:16.977Z" },
+    { url = "https://files.pythonhosted.org/packages/77/0d/f0e363cb23d9c4c3e0289d0f4d0062a3c6f505e965664c2c2700a7e7a37c/pylsqpack-1.1.3-cp310-abi3-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:b733be9fc7ea9ac37945a3333a11c79838d8d9886fb9f6169376fc258333530b", size = 254258, upload-time = "2026-11-24T13:09:18.514Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/75/13192bb11ffc5bfc910ff34efc94ee3a4947b192f4afd04615953853ee9d/pylsqpack-1.1.3-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c1f1c495c161415a371535e524ab1a68753fe15c6534aaf87a3a50bfd804e85c", size = 257012, upload-time = "2026-11-24T13:09:19.913Z" },
+    { url = "https://files.pythonhosted.org/packages/72/2c/6be8235386edd3539d1e83b729e7000ca1f90f1238e8c8108790fb7dce61/pylsqpack-1.1.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4cac49c32d9f455bea012223b8e2bc64e79d4b94eb8a8a7f60a239947b09df97", size = 258106, upload-time = "2026-11-24T13:09:21.503Z" },
+    { url = "https://files.pythonhosted.org/packages/91/a4/21ddfb1c4cc8f1147f0bde9ffe49dfc23e06af726edf85e38e43665e5f65/pylsqpack-1.1.3-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:ff53d63bf96a90973fbfceb7381c11bf1656bd9704f703259f9ba38f71c6040d", size = 254331, upload-time = "2026-11-24T13:09:22.846Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/5c/003eae92e4a250b14a7b585b4fb886aad60a906816aac51a4c5f689e4d1d/pylsqpack-1.1.3-cp310-abi3-musllinux_1_2_i686.whl", hash = "sha256:6ba422e788309d0564f80cde1704d8857ae288951b7707f9fee7ab660ae56109", size = 253868, upload-time = "2026-11-24T13:09:24.245Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/1d/5b26e793a048313caf3926e5052ed0d29b35f9a732cbedcf74ae817535e8/pylsqpack-1.1.3-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:20e870f903bfad70c3b65536049091d5d325367bcde6855dd6d2b7b419c45ae6", size = 256183, upload-time = "2026-11-24T13:09:25.638Z" },
+    { url = "https://files.pythonhosted.org/packages/93/1a/378879683fd5347c5360cfd03353629cac64dea2c9d4f79b7fc6aa082f92/pylsqpack-1.1.3-cp310-abi3-win32.whl", hash = "sha256:8fdb02cb2d4c7e5b31ad6959398ccc2d6963f449f5776bf754a3425fbbb830f2", size = 160260, upload-time = "2026-11-24T13:09:27.005Z" },
+    { url = "https://files.pythonhosted.org/packages/27/86/be6bebbd52d95f72d6b6d441f9f9e2833134098686043d7c7f1511f732d1/pylsqpack-1.1.3-cp310-abi3-win_amd64.whl", hash = "sha256:f25a63d645a3e3ad59c5d453048f91b2d9b0f3655b146d1491c18c783d584a56", size = 164965, upload-time = "2026-11-24T13:09:28.341Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/b4/4521b886d0c1323e7a3561f88288d8d7d0ff5f9c0eaf3c5ca783bad690c0/pylsqpack-1.1.3-cp310-abi3-win_arm64.whl", hash = "sha256:bc3967c423fbba759b4353d0b467753b8f510c6f769bf3f68317ac4b8dfef9db", size = 162245, upload-time = "2026-11-24T13:09:29.591Z" },
+]
+
+[[package]]
+name = "pyopenssl"
+version = "26.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3f/e8/7325d258199b159eb2c03fe32107533e2832e70e63f4fb88a6aa00023201/pyopenssl-26.4.0.tar.gz", hash = "sha256:28dfcce0162b9211413e26dfbfdf1d24317fbeba18fc93c12400a1856b2a0bc7", size = 182046, upload-time = "2026-08-01T19:50:50.512Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/51/ad/2cf6d3fa2fae5c79e1ed9960c0d42badd0f94d81dd12b50604cdc839e648/pyopenssl-26.4.0-py3-none-any.whl", hash = "sha256:f0eb0cb2d581d3ad2b9c489468485e7f2ab6727d08401bcf9d824c3caddf3c1c", size = 56026, upload-time = "2026-08-01T19:50:48.94Z" },
+]
+
+[[package]]
 name = "pyotp"
 version = "2.10.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1198,6 +1234,19 @@ wheels = [
 ]
 
 [[package]]
+name = "service-identity"
+version = "26.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "cryptography" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/61/87/ad52e2c582c0f0e7f0a1b86950494c38d67422dc0f5ed9044a5fb9569a49/service_identity-26.1.0.tar.gz", hash = "sha256:6358c52882c96e66ac4a55eb3a72c7dd4a70763f8cc6fa4e70abde2656f4bf3b", size = 42898, upload-time = "2026-05-30T12:04:55.184Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/93/eb/2433e1af4ff903499144de4846569fb3300b816179ae99a03c2f011b666a/service_identity-26.1.0-py3-none-any.whl", hash = "sha256:68c32dadbb69135fb951077677e07cd7f6031020f3a8c8f47a28cda8a0742118", size = 11370, upload-time = "2026-05-30T12:04:53.911Z" },
+]
+
+[[package]]
 name = "sqlalchemy"
 version = "2.0.51"
 source = { registry = "https://pypi.org/simple" }
@@ -1327,6 +1376,162 @@ wheels = [
 ]
 
 [[package]]
+name = "tba-contracts-attestation"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tba-contracts-token" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e7/25/062a8729c99224b064c95660af69d1c480711932b6a237f6557ac2dba60d/tba_contracts_attestation-0.4.0.dev2.tar.gz", hash = "sha256:9fb34449edad8f3445177aa4e9f0bc8144c80cb95783632b20eb5cc112b270a0", size = 1397, upload-time = "2026-11-01T03:47:08.786Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/36/82/39aa9d82f0d83ae1d2392bdd46c89fba7732fc973c9227aba6adde399aae/tba_contracts_attestation-0.4.0.dev2-py3-none-any.whl", hash = "sha256:4c6b4b7c423cf22ffe7bd6f94199e720552ac2a27ddd5eb431ced669065b8f7f", size = 2225, upload-time = "2026-11-01T03:47:07.769Z" },
+]
+
+[[package]]
+name = "tba-contracts-claim"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tba-primitives-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b4/96/174f42af6d3cad19fd9a6b0958fd961eb51570b3f67491767d16cec37467/tba_contracts_claim-0.4.0.dev2.tar.gz", hash = "sha256:977f9d5be3b74bce81b88207ba1ce77c4043dfb88eda4962dcedd983ed1fe5d7", size = 1739, upload-time = "2026-11-01T02:20:51.721Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cf/ea/7092f5d3ce4c2fb8cefa1fdbfe0040b8af2a6b5fd0763ee566f2264a3f1d/tba_contracts_claim-0.4.0.dev2-py3-none-any.whl", hash = "sha256:2fe6b4b5a1582351c7e2a3563e50294e737eda9345d479654efd83fd1b6dbd15", size = 2714, upload-time = "2026-11-01T02:20:50.681Z" },
+]
+
+[[package]]
+name = "tba-contracts-did"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/11/b22d9dad33cfdce1f05ccd0496359cda3fa5c68c6680b367016cb849a580/tba_contracts_did-0.4.0.dev2.tar.gz", hash = "sha256:c4df22b8e83f4b7d917a34ebcf6534a03cea83720d50aacdedf8926c7bbdaabe", size = 1861, upload-time = "2026-11-01T02:22:31.509Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c9/e0/f72286989ea5b775008557ffb6194aa27f8cb5cbcc4e50b4a2d0b45357a2/tba_contracts_did-0.4.0.dev2-py3-none-any.whl", hash = "sha256:08dc0a6837bdc2b9d369978c585ffac41a034b7db7bdea7d6fdaea9a9d238bbd", size = 4089, upload-time = "2026-11-01T02:22:30.68Z" },
+]
+
+[[package]]
+name = "tba-contracts-digital-credential"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/aa/8cfbbba655c10d4589bad984c25c3c3731b46ed6aa7cf4fe14e6e84ea14f/tba_contracts_digital_credential-0.4.0.dev2.tar.gz", hash = "sha256:bccaa0de262c08278ea3e6ce838eb08695c7066139780b9751fd3664bf91d0b3", size = 2188, upload-time = "2026-11-01T02:24:21.356Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/14/1f/e0d22ef06caca9af79ddf07cc10014d36a49473d0a3f6a928721401a2589/tba_contracts_digital_credential-0.4.0.dev2-py3-none-any.whl", hash = "sha256:d06403c575ef4519a80e4496358492627edb37198aed3caf891b625ee4cc8bbd", size = 5693, upload-time = "2026-11-01T02:24:20.418Z" },
+]
+
+[[package]]
+name = "tba-contracts-identity"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tba-contracts-attestation" },
+    { name = "tba-contracts-claim" },
+    { name = "tba-contracts-did" },
+    { name = "tba-contracts-digital-credential" },
+    { name = "tba-contracts-identity-assurance" },
+    { name = "tba-contracts-public-key-authentication" },
+    { name = "tba-contracts-replay" },
+    { name = "tba-contracts-security-event" },
+    { name = "tba-contracts-security-trust" },
+    { name = "tba-contracts-token" },
+    { name = "tba-contracts-workload-identity" },
+    { name = "tba-primitives-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bb/ac/6b5865e6b9218b49a4ec0ac58139635ec6771e47ddead49281772444bccd/tba_contracts_identity-0.4.0.dev2.tar.gz", hash = "sha256:f9ae8db8738d426b7651a318486c3b6ca610b82d1a52fa0c930c16c9d13a6dcb", size = 40512, upload-time = "2026-11-01T03:50:53.946Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dc/f6/b391f8d4e4a5f16b0dad3888aed064f7f9b98412a988f517814a7f817c72/tba_contracts_identity-0.4.0.dev2-py3-none-any.whl", hash = "sha256:ec10cd8846388d4b2f546e3fd6576ef86a1fbc40b999d83f1899ca3238d4d10e", size = 97025, upload-time = "2026-11-01T03:50:52.557Z" },
+]
+
+[[package]]
+name = "tba-contracts-identity-assurance"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/11/8228d90855e0940965d1cc7e8d2c67e483633f79a966a3e5e401baaca376/tba_contracts_identity_assurance-0.4.0.dev2.tar.gz", hash = "sha256:e5847606442fee88f76d2bb713fca1274c9ecab200477f9e729b7401b4b99377", size = 1286, upload-time = "2026-11-01T02:26:10.591Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/3b/a60c5989a228bf76c549255062fb4949d83b5c722544ffdf0f19cce2c453/tba_contracts_identity_assurance-0.4.0.dev2-py3-none-any.whl", hash = "sha256:7b334cbcc862ca4208780bcf51123f6723e827ff45f3b975cca11a45bdd2e990", size = 2770, upload-time = "2026-11-01T02:26:09.603Z" },
+]
+
+[[package]]
+name = "tba-contracts-public-key-authentication"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/de/1071e94e3e6621206cd1397e34787f6e69f7583059b8d2b73423fd82c64e/tba_contracts_public_key_authentication-0.4.0.dev2.tar.gz", hash = "sha256:de53aa066c4f27b5421a2004063760c2e50967d0029b7b6447a4ceec3b11960e", size = 3658, upload-time = "2026-11-01T02:33:49.758Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e7/32/1c34641e974f10709a86859e96e4fb7c799a1d4c90b309c7647550bdb5d0/tba_contracts_public_key_authentication-0.4.0.dev2-py3-none-any.whl", hash = "sha256:5ae3b216fa1db037c71b3f88f5c0cd3fdcbd29cefdb754a417950af99644b073", size = 7463, upload-time = "2026-11-01T02:33:48.978Z" },
+]
+
+[[package]]
+name = "tba-contracts-replay"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/4b/7c2cf1eccec3c1b9b72a5df5f0a5d2cafb649c809fb0c596a9cff892b040/tba_contracts_replay-0.4.0.dev2.tar.gz", hash = "sha256:1ee24b2ef7951f9f21f2ca2f7696eb5278e0eac14d1c09d12b54c719acb4430a", size = 1539, upload-time = "2026-11-01T02:36:51.493Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/e9/466db5b50f43bd010da7f093e462738c565b16624720b32f3fac4a22752e/tba_contracts_replay-0.4.0.dev2-py3-none-any.whl", hash = "sha256:9e34b368cc8a9a2186509bd050f20d7b3f77fc104e35cbaed16bdce0128cce8c", size = 2556, upload-time = "2026-11-01T02:36:50.523Z" },
+]
+
+[[package]]
+name = "tba-contracts-security-event"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/80/21a59dbbd27abff82a0bcdd265c980dc679fb7e73a1fa8b5276fec71941d/tba_contracts_security_event-0.4.0.dev2.tar.gz", hash = "sha256:b8f0353320f6252f9ece8df008b7b6af847d8a40146bcf441153b12d73496a01", size = 1365, upload-time = "2026-11-01T02:38:27.861Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/77/383667b47db1213ee8278e3c03f2796f91ed7769de0ca90631049126fcae/tba_contracts_security_event-0.4.0.dev2-py3-none-any.whl", hash = "sha256:57809ad0956cfc22ed1ec1289bd906bdcd46c3490943ad23fe815cce9f98523a", size = 3055, upload-time = "2026-11-01T02:38:27.11Z" },
+]
+
+[[package]]
+name = "tba-contracts-security-trust"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/98/c8ad81918a595beef93492447457dbf1b92916c3160c77c337d81de441e8/tba_contracts_security_trust-0.1.0.tar.gz", hash = "sha256:186f78543bb230d9ea5376c2cc24c9f56c5b5e381c1a1d2785a4c688ec83b8c5", size = 11931, upload-time = "2026-11-01T02:42:14.444Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/48/8e5e39a6558728c69c6766f580d7f97449c6221f60f452d68eb486ed17a5/tba_contracts_security_trust-0.1.0-py3-none-any.whl", hash = "sha256:a3a4672e757bbe120ac9ea371879bceecb8cfebd9561d1327fd7a922548a798e", size = 17727, upload-time = "2026-11-01T02:42:13.419Z" },
+]
+
+[[package]]
+name = "tba-contracts-token"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tba-primitives-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9b/79/12cff50ac06a2ad8cfede6701603e97847245006ef6da2af4420b095c94c/tba_contracts_token-0.4.0.dev2.tar.gz", hash = "sha256:8f0ec71f92ed7a65eeaff605d717af7e10e3b67f2f68659b9ac89f1101c63371", size = 2310, upload-time = "2026-11-01T03:45:21.433Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/4e/6976a9912fe511e13f03ee86c65958a334d7ff01c1bcfaa4468881048d7c/tba_contracts_token-0.4.0.dev2-py3-none-any.whl", hash = "sha256:ef06c31d08ce185ddf4d6cb8cf6b53aa3c13fb32bb95daa15f125e57337d0cb5", size = 4818, upload-time = "2026-11-01T03:45:20.639Z" },
+]
+
+[[package]]
+name = "tba-contracts-workload-identity"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tba-primitives-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3f/03/eecb75307cdb9e4eaf89973ec1720676dcfd88500f7de732b5dc42589257/tba_contracts_workload_identity-0.4.0.dev2.tar.gz", hash = "sha256:1733f5c9cab6cf2d4f37bdaf9dcffe40970e39214a275d7fdeabf76927de58e0", size = 3025, upload-time = "2026-11-01T03:48:50.015Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c7/27/f55efa2d263d04eac816117056d18ffacfba50f31829ad1d3013cd0c2bac/tba_contracts_workload_identity-0.4.0.dev2-py3-none-any.whl", hash = "sha256:292c15049150d330fa5d5240405af9a4756b2c7c3a5403edcb556459fb8fcdb5", size = 7332, upload-time = "2026-11-01T03:48:49.074Z" },
+]
+
+[[package]]
+name = "tba-primitives-identity"
+version = "0.4.0.dev2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/1d/8c4c846230d16153a87b2797ed1b0ca6423a632aabae388383e0af921406/tba_primitives_identity-0.4.0.dev2.tar.gz", hash = "sha256:352a41a6dced8b9de5619c3ac6e953687206c7a2031a8d8700a30fe9878e3102", size = 17170, upload-time = "2026-10-29T06:36:03.698Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e4/55/f10d05a9a5d00bb7e390aa307fa24b3178f27967b2bda62b736ae60be984/tba_primitives_identity-0.4.0.dev2-py3-none-any.whl", hash = "sha256:457ee2aff471cecf5847af0c01e4c64c23fb0e00a59b43bd559129dec6f4b048", size = 25337, upload-time = "2026-10-29T06:36:02.82Z" },
+]
+
+[[package]]
+name = "tba-provider-secret-hashing-bcrypt"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bcrypt" },
+    { name = "tba-contracts-identity" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c6/a1/77976b70aaa637490029afb5b02dfdb1fe34837fda352ae0ed294377e80c/tba_provider_secret_hashing_bcrypt-0.1.0.tar.gz", hash = "sha256:31764cb55d65fac880571dad164821433355adbcad738dd7f03715513fc24cdc", size = 1790, upload-time = "2026-11-03T10:11:47.588Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/11/11c4810633b389da62eb43a4c98cf8e1dc70e1a42600dca97a6fc8e6a38b/tba_provider_secret_hashing_bcrypt-0.1.0-py3-none-any.whl", hash = "sha256:2af6ff9822d575226ab2fc4383057240e8b47b9ed4db42bdd49f29fc3efa104b", size = 2684, upload-time = "2026-11-03T10:11:46.755Z" },
+]
+
+[[package]]
 name = "tigrbl"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1379,14 +1584,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tigrbl-attestation-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-attestation-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "tigrbl-token-contracts" },
-]
-
-[[package]]
 name = "tigrbl-base"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1417,14 +1614,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/70/73/91106ce2ee3b9d967718a8011a823ded9b45ae949ef84d45dcdd24cfbcd5/tigrbl_canon-0.4.4.tar.gz", hash = "sha256:e1591cbef70dd64a4a3b183667a293a4ab60edd7a8def32702ce656174ca2a42", size = 64866, upload-time = "2026-06-27T03:11:03.806Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dc/56/830a24c78ef62b83e817f91d5443aaedf328972bb1d09f9067d6c49b22f3/tigrbl_canon-0.4.4-py3-none-any.whl", hash = "sha256:d10fad46adf0d2c18b106b95fe0a604da7cebd067cb30f93727d4a164e087109", size = 90525, upload-time = "2026-06-27T03:11:02.746Z" },
-]
-
-[[package]]
-name = "tigrbl-claim-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-claim-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "tigrbl-identity-core" },
 ]
 
 [[package]]
@@ -1466,45 +1655,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/84/d3/417fabc52c6f60760
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ea/b8/77e17680583e5bab133d2819e7d50a14908dddfed5453107ab4f16651e08/tigrbl_core-0.4.4-py3-none-any.whl", hash = "sha256:3686dfc291f289e9b503bcdd126f58e83e407f32e14ed8f622cae50267248cf5", size = 113884, upload-time = "2026-06-27T03:10:55.708Z" },
 ]
-
-[[package]]
-name = "tigrbl-did-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-did-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
-name = "tigrbl-digital-credential-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-digital-credential-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
-name = "tigrbl-identity-assurance-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-identity-assurance-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
-name = "tigrbl-identity-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-identity-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "tigrbl-attestation-contracts" },
-    { name = "tigrbl-claim-contracts" },
-    { name = "tigrbl-did-contracts" },
-    { name = "tigrbl-digital-credential-contracts" },
-    { name = "tigrbl-identity-assurance-contracts" },
-    { name = "tigrbl-identity-core" },
-    { name = "tigrbl-public-key-authentication-contracts" },
-    { name = "tigrbl-replay-contracts" },
-    { name = "tigrbl-security-event-contracts" },
-    { name = "tigrbl-security-trust-contracts" },
-    { name = "tigrbl-token-contracts" },
-    { name = "tigrbl-workload-identity-contracts" },
-]
-
-[[package]]
-name = "tigrbl-identity-core"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F00-primitives%2Ftigrbl-identity-core&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
 
 [[package]]
 name = "tigrbl-kernel"
@@ -1574,16 +1724,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tigrbl-public-key-authentication-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-public-key-authentication-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
-name = "tigrbl-replay-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-replay-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
 name = "tigrbl-runtime"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1601,25 +1741,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tigrbl-secret-hashing-bcrypt-provider"
-version = "0.1.0"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F20-providers%2Ftigrbl-secret-hashing-bcrypt-provider&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "bcrypt" },
-    { name = "tigrbl-identity-contracts" },
-]
-
-[[package]]
-name = "tigrbl-security-event-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-security-event-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
-name = "tigrbl-security-trust-contracts"
-version = "0.1.0"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-security-trust-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-
-[[package]]
 name = "tigrbl-spec"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1633,14 +1754,6 @@ wheels = [
 ]
 
 [[package]]
-name = "tigrbl-token-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-token-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "tigrbl-identity-core" },
-]
-
-[[package]]
 name = "tigrbl-typing"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1650,14 +1763,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a3/0c/d8a993407354d9926c8f02a1bafd959288e5b813d9ebc89366ebfcf608c9/tigrbl_typing-0.4.4.tar.gz", hash = "sha256:24453a9bc814fb3b92bd2b6999fc93f06852cb1ba380d27e67310490a9b7c871", size = 23614, upload-time = "2026-06-27T03:11:16.439Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/15/fe/c0d71a6baa4bf5c4f5c88a7059edbaafc9d8d4b6760197403eb3ba5e4126/tigrbl_typing-0.4.4-py3-none-any.whl", hash = "sha256:4f0329e63c0be8bf75f0659d291110f3073d556364ba09a24d98d752c7d0174b", size = 28037, upload-time = "2026-06-27T03:11:15.489Z" },
-]
-
-[[package]]
-name = "tigrbl-workload-identity-contracts"
-version = "0.4.0.dev2"
-source = { git = "https://github.com/tigrbl/tigrbl_auth.git?subdirectory=pkgs%2F02-contracts%2Ftigrbl-workload-identity-contracts&rev=fab4fc93d161c5d1d41f1afebf9306dec0e46578#fab4fc93d161c5d1d41f1afebf9306dec0e46578" }
-dependencies = [
-    { name = "tigrbl-identity-core" },
 ]
 
 [[package]]

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from tigrbl_secret_hashing_bcrypt_provider import BcryptSecretHasher
+from tba_provider_secret_hashing_bcrypt import BcryptSecretHasher
 
 from .passwords import verify_secret as verify_legacy_argon2_secret
 
