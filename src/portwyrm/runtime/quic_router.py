@@ -33,7 +33,7 @@ _DEFAULT_RECEIVE_BUFFER_BYTES = 8 * 1024 * 1024
 _MIN_RECEIVE_BUFFER_BYTES = 64 * 1024
 _MAX_RECEIVE_BUFFER_BYTES = 128 * 1024 * 1024
 _CONFIG_RELOAD_INTERVAL_SECONDS = 1.0
-_FIRST_UPSTREAM_PAUSE_TIMEOUT_SECONDS = 0.25
+_FIRST_UPSTREAM_WARN_SECONDS = 0.25
 
 
 class QuicParseError(ValueError):
@@ -264,8 +264,10 @@ class UpstreamProtocol(asyncio.DatagramProtocol):
         self.listener._register_server_connection_id(self.session_key, data)
         if self.listener.transport is not None:
             self.listener.transport.sendto(data, session.client)
+            self.listener.datagrams_forwarded += 1
+            self.listener.bytes_forwarded += len(data)
         if session.upstream_datagrams_received == 1:
-            self.listener._release_ingress_pause(self.session_key, reason="response")
+            self.listener._finish_first_upstream(self.session_key, reason="response")
         session.last_seen = time.monotonic()
 
     def error_received(self, exc: Exception) -> None:
@@ -289,8 +291,10 @@ class QuicRouter(asyncio.DatagramProtocol):
         self.routes: dict[str, Route] = {}
         self._config_mtime = -1.0
         self._tasks: set[asyncio.Task[Any]] = set()
-        self._awaiting_first_upstream: set[tuple[tuple[Any, ...], bytes]] = set()
-        self._ingress_pause_timers: dict[tuple[tuple[Any, ...], bytes], asyncio.TimerHandle] = {}
+        self.first_response_timeouts = 0
+        self.datagrams_forwarded = 0
+        self.bytes_forwarded = 0
+        self._response_timers: dict[tuple[tuple[Any, ...], bytes], asyncio.TimerHandle] = {}
 
     def _spawn(self, coroutine: Any) -> None:
         task = asyncio.create_task(coroutine)
@@ -306,10 +310,9 @@ class QuicRouter(asyncio.DatagramProtocol):
     def connection_lost(self, _exc: Exception | None) -> None:
         for task in self._tasks:
             task.cancel()
-        for timer in self._ingress_pause_timers.values():
+        for timer in self._response_timers.values():
             timer.cancel()
-        self._ingress_pause_timers.clear()
-        self._awaiting_first_upstream.clear()
+        self._response_timers.clear()
         for session in self.sessions.values():
             session.upstream.close()
 
@@ -345,7 +348,7 @@ class QuicRouter(asyncio.DatagramProtocol):
         session = self.sessions.pop(key, None)
         if session is None:
             return None
-        self._release_ingress_pause(key, reason="session-removed")
+        self._finish_first_upstream(key, reason="session-removed")
         keys = self.sessions_by_addr.get(session.client)
         if keys is not None:
             keys.discard(key)
@@ -359,44 +362,30 @@ class QuicRouter(asyncio.DatagramProtocol):
             session.upstream.close()
         return session
 
-    def _pause_ingress_for_first_upstream(
+    def _watch_first_upstream(
         self,
         key: tuple[tuple[Any, ...], bytes],
     ) -> None:
-        if key in self._awaiting_first_upstream:
-            return
-        self._awaiting_first_upstream.add(key)
-        if len(self._awaiting_first_upstream) == 1 and self.transport is not None:
-            self.transport.pause_reading()
-        self._ingress_pause_timers[key] = asyncio.get_running_loop().call_later(
-            _FIRST_UPSTREAM_PAUSE_TIMEOUT_SECONDS,
-            self._release_ingress_pause,
-            key,
-            "timeout",
-        )
-        LOGGER.info(
-            "paused public QUIC ingress awaiting first upstream response odcid=%s",
-            key[1].hex(),
-        )
+        # This socket is shared by all routes. A slow upstream handshake
+        # must not suspend QUIC ACKs and media on unrelated connections.
+        if key not in self._response_timers:
+            self._response_timers[key] = asyncio.get_running_loop().call_later(
+                _FIRST_UPSTREAM_WARN_SECONDS, self._finish_first_upstream, key, "timeout"
+            )
 
-    def _release_ingress_pause(
-        self,
-        key: tuple[tuple[Any, ...], bytes],
-        reason: str,
-    ) -> None:
-        if key not in self._awaiting_first_upstream:
+    def _finish_first_upstream(self, key: tuple[tuple[Any, ...], bytes], reason: str) -> None:
+        timer = self._response_timers.pop(key, None)
+        if timer is None:
             return
-        self._awaiting_first_upstream.discard(key)
-        timer = self._ingress_pause_timers.pop(key, None)
-        if timer is not None:
-            timer.cancel()
-        if not self._awaiting_first_upstream and self.transport is not None:
-            self.transport.resume_reading()
-        LOGGER.info(
-            "resumed public QUIC ingress after first upstream wait odcid=%s reason=%s",
-            key[1].hex(),
-            reason,
-        )
+        timer.cancel()
+        if reason == "timeout":
+            self.first_response_timeouts += 1
+            LOGGER.warning(
+                "QUIC upstream response slow active=%d pending=%d timeouts=%d",
+                len(self.sessions),
+                len(self._response_timers),
+                self.first_response_timeouts,
+            )
 
     def _register_server_connection_id(
         self,
@@ -603,7 +592,7 @@ class QuicRouter(asyncio.DatagramProtocol):
             self.pending_crypto.pop(session_key, None)
             self.pending_seen.pop(session_key, None)
             self.pending_started.pop(session_key, None)
-            self._pause_ingress_for_first_upstream(session_key)
+            self._watch_first_upstream(session_key)
             for datagram in self.pending.pop(session_key, []):
                 transport.sendto(datagram)  # type: ignore[attr-defined]
         except (OSError, ValueError) as exc:
@@ -612,13 +601,25 @@ class QuicRouter(asyncio.DatagramProtocol):
             self.pending_crypto.pop(session_key, None)
             self.pending_seen.pop(session_key, None)
             self.pending_started.pop(session_key, None)
-            self._release_ingress_pause(session_key, reason="open-failed")
+            self._finish_first_upstream(session_key, reason="open-failed")
         finally:
             self.opening.discard(session_key)
 
     async def _reaper(self) -> None:
         while True:
             await asyncio.sleep(15)
+            if self.sessions or self.datagrams_forwarded:
+                LOGGER.info(
+                    "QUIC relay active=%d opening=%d pending=%d slow_total=%d "
+                    "downstream_datagrams=%d downstream_bytes=%d",
+                    len(self.sessions),
+                    len(self.opening),
+                    len(self._response_timers),
+                    self.first_response_timeouts,
+                    self.datagrams_forwarded,
+                    self.bytes_forwarded,
+                )
+                self.datagrams_forwarded = self.bytes_forwarded = 0
             now = time.monotonic()
             for session_key, last_seen in tuple(self.pending_seen.items()):
                 if now - last_seen > 10:
@@ -650,6 +651,32 @@ def listener_receive_buffer_bytes() -> int:
     return value
 
 
+def _configure_shared_udp(listener: socket.socket) -> None:
+    if os.name != "nt":
+        return
+    # ICMP port unreachable from one departed peer otherwise ends the
+    # Proactor datagram read loop for every route on this shared socket.
+    import ctypes
+
+    winsock = ctypes.windll.ws2_32
+    enabled = ctypes.c_int(0)
+    returned = ctypes.c_ulong()
+    sio_udp_connreset = 0x9800000C
+    result = winsock.WSAIoctl(
+        ctypes.c_size_t(listener.fileno()),
+        ctypes.c_ulong(sio_udp_connreset),
+        ctypes.byref(enabled),
+        ctypes.sizeof(enabled),
+        None,
+        0,
+        ctypes.byref(returned),
+        None,
+        None,
+    )
+    if result != 0:
+        raise ctypes.WinError(winsock.WSAGetLastError())
+
+
 def create_listener_socket(
     host: str,
     port: int,
@@ -664,6 +691,7 @@ def create_listener_socket(
                 raise RuntimeError("SO_REUSEPORT is unavailable on this platform")
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, receive_buffer_bytes)
+        _configure_shared_udp(listener)
         listener.bind((host, port))
         listener.setblocking(False)
     except Exception:

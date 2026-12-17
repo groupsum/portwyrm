@@ -339,6 +339,7 @@ def test_listener_enables_reuse_port_before_binding(monkeypatch: pytest.MonkeyPa
         def close(self) -> None:
             events.append(("close",))
 
+    monkeypatch.setattr(quic_router, "_configure_shared_udp", lambda _: None)
     monkeypatch.setattr(quic_router.socket, "SO_REUSEPORT", 15, raising=False)
     monkeypatch.setattr(quic_router.socket, "socket", lambda *_args: FakeSocket())
 
@@ -407,7 +408,7 @@ def test_upstream_response_registers_server_connection_id_for_return_routing(
     class FakeFrontend:
         def __init__(self) -> None:
             self.sent: list[tuple[bytes, tuple[str, int]]] = []
-            self.paused = True
+            self.paused = False
 
         def sendto(self, data: bytes, addr: tuple[str, int]) -> None:
             self.sent.append((data, addr))
@@ -436,13 +437,14 @@ def test_upstream_response_registers_server_connection_id_for_return_routing(
         "initial_connection_ids",
         lambda _data: (b"client-cid", b"server-cid"),
     )
-    router._awaiting_first_upstream.add(key)
 
     response = b"\xc0server Initial"
     with caplog.at_level(logging.INFO, logger="portwyrm.quic_router"):
         UpstreamProtocol(router, key).datagram_received(response, ("192.0.2.9", 4443))
 
     assert frontend.sent == [(response, address)]
+    assert router.bytes_forwarded == len(response)
+    assert router.datagrams_forwarded == 1
     assert frontend.paused is False
     assert router.sessions[key].server_cids == {b"server-cid"}
     assert router.sessions_by_server_cid[b"server-cid"] == key
@@ -454,7 +456,7 @@ def test_upstream_response_registers_server_connection_id_for_return_routing(
     assert upstream.sent == [client_packet]
 
 
-def test_opening_route_pauses_ingress_until_first_upstream_response(tmp_path: Path) -> None:
+def test_opening_route_never_pauses_shared_ingress(tmp_path: Path) -> None:
     async def scenario() -> None:
         class FakeFrontend:
             def __init__(self) -> None:
@@ -471,14 +473,17 @@ def test_opening_route_pauses_ingress_until_first_upstream_response(tmp_path: Pa
         router.transport = frontend  # type: ignore[assignment]
         key = (("203.0.113.7", 54321), b"client-cid")
 
-        router._pause_ingress_for_first_upstream(key)
-        assert frontend.paused is True
-        assert key in router._awaiting_first_upstream
-
-        router._release_ingress_pause(key, reason="response")
-        assert frontend.paused is False
-        assert key not in router._awaiting_first_upstream
-        assert key not in router._ingress_pause_timers
+        other = (("203.0.113.8", 54322), b"slow")
+        router._watch_first_upstream(key)
+        router._watch_first_upstream(other)
+        assert not frontend.paused
+        router._finish_first_upstream(key, reason="response")
+        assert key not in router._response_timers
+        assert other in router._response_timers
+        router._finish_first_upstream(other, reason="timeout")
+        assert not frontend.paused
+        assert not router._response_timers
+        assert router.first_response_timeouts == 1
 
     asyncio.run(scenario())
 
@@ -611,3 +616,22 @@ def test_native_quic_capability_and_crud_contract(tmp_path: Path) -> None:
         f"/api/v2/quic-passthrough-hosts/{resource_id}", headers=headers
     ).json() == {"deleted": True}
     assert client.get("/api/v2/quic-passthrough-hosts", headers=headers).json() == []
+
+
+def test_shared_listener_survives_unreachable_viewer() -> None:
+    import socket
+    import time
+
+    with (
+        create_listener_socket("127.0.0.1", 0, 1024 * 1024) as listener,
+        socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender,
+    ):
+        sender.bind(("127.0.0.1", 0))
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as departed:
+            departed.bind(("127.0.0.1", 0))
+            address = departed.getsockname()
+        listener.sendto(b"last packet", address)
+        time.sleep(0.05)
+        sender.sendto(b"healthy", listener.getsockname())
+        listener.settimeout(1.0)
+        assert listener.recvfrom(64)[0] == b"healthy"

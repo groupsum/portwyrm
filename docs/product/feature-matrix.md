@@ -190,3 +190,11 @@ Fresh installs prefer X25519MLKEM768 and SecP256r1MLKEM768 with classical fallba
 NGINX can select a group before SNI. All HTTPS virtual hosts sharing port 443 must resolve to compatible directives. Use a separate instance for a different policy. Hybrid required restricts the listener to TLS 1.3 hybrid negotiation and disables session resumption. QUIC passthrough and upstream TLS are independent.
 
 Evidence includes [policy and CRUD tests](../../tests/runtime/test_tls_policy.py), [NGINX interoperability](../../tests/integration/test_tls_groups_openssl.py) and [responsive settings](../../frontend/tests/tls-policy.spec.mjs). Run the browser test separately with a fresh PORTWYRM_A11Y_RUNTIME and PORTWYRM_INITIAL_ADMIN_REQUIRE_PASSWORD_CHANGE=0.
+
+### QUIC passthrough under concurrent opens
+
+The opaque QUIC listener continues forwarding established sessions while
+another upstream opens. The 250 ms first-response threshold records a slow
+open without pausing the listener. This extension leaves the npmctl API,
+resource ownership, and TLS termination unchanged.
+[Local verification](../delivery/quic-concurrent-opens.md)
