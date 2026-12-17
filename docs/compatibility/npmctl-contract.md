@@ -156,3 +156,11 @@ The archive is served as an attachment and marked `Cache-Control: no-store`.
 ### Optional native TLS extension
 
 PortWyrm capability version 2 adds `tls_key_exchange` to `GET /api/v2/capabilities`. The proxy-host extension accepts `inherit`, `system_default`, `hybrid_preferred`, `classical_only`, `hybrid_required` or `custom` with an ordered array of unique supported groups. Omission preserves the existing field on PUT and PATCH. [Policy tests](../../tests/runtime/test_tls_policy.py) cover inheritance and shared listeners.
+
+### QUIC passthrough under concurrent opens
+
+The opaque QUIC listener continues forwarding established sessions while
+another upstream opens. The 250 ms first-response threshold records a slow
+open without pausing the listener. This extension leaves the npmctl API,
+resource ownership, and TLS termination unchanged.
+[Local verification](../delivery/quic-concurrent-opens.md)
