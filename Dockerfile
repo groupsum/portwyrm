@@ -16,8 +16,8 @@ LABEL org.opencontainers.image.title="Portwyrm" \
 COPY --from=ghcr.io/astral-sh/uv:0.8.4 /uv /usr/local/bin/uv
 
 RUN apt-get update \
-    && apt-get install --no-install-recommends -y ca-certificates git nginx libnginx-mod-stream libzstd1 zlib1 \
-        libc-bin libc6 libssl3t64 openssl openssl-provider-legacy login.defs passwdg \
+    && apt-get install --no-install-recommends -y ca-certificates git nginx libnginx-mod-stream libzstd1 zlib1g \
+        libc-bin libc6 libssl3t64 openssl openssl-provider-legacy login.defs passwd \
     && zstd_version="$(dpkg-query -W -f='${Version}' libzstd1)" \
     && dpkg --compare-versions "$zstd_version" ge '1.5.7+dfsg-1+deb13u1' \
     && nginx_version="$(dpkg-query -W -f='${Version}' nginx)" \
