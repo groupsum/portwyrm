@@ -13,11 +13,14 @@ from tigrbl import Depends, HTTPException, PlainTextResponse
 from portwyrm.api.compat.resources import TableResources
 from portwyrm.api.compat.transport import CompatibilityTigrblRouter
 from portwyrm.api.security import TableSecurityDependencies
+from portwyrm.tls_policy import default_policy, discover, report
 
 PortwyrmNativeRouter = CompatibilityTigrblRouter
 
 
 def _quic_payload(payload: dict[str, Any], *, resource_id: int | None = None) -> dict[str, Any]:
+    if "tls_key_exchange" in payload:
+        raise HTTPException(status_code=422, detail="QUIC passthrough does not terminate TLS")
     candidate = {key: value for key, value in payload.items() if key != "meta"}
     meta = payload.get("meta")
     if isinstance(meta, dict):
@@ -88,9 +91,16 @@ def create_native_router(resources: TableResources, backend: str) -> PortwyrmNat
 
     @router.get("/api/v2/capabilities")
     async def capabilities() -> dict[str, Any]:
+        default = await default_policy(resources)
         return {
             "provider": "portwyrm",
-            "capability_version": 1,
+            "capability_version": 2,
+            "tls_key_exchange": {
+                **discover(),
+                "default_policy": default["policy"],
+                "default_config": default,
+                "effective": report(default, default),
+            },
             "quic_sni_passthrough": {
                 "supported": True,
                 "quic_versions": ["v1", "v2"],

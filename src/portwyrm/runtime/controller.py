@@ -110,6 +110,19 @@ class TableRuntimeController:
         quic_routes = await self.resources.app.core.QuicPassthroughRouteStore.runtime_list({})
         access_lists = await self.resources.app.core.AccessListStore.runtime_list({})
         runtime_hosts = [RoutingHostStore.RuntimeHost.model_validate(row) for row in hosts["items"]]
+        from portwyrm.tls_policy import default_policy, resolve
+
+        if any(host.ssl.certificate_id for host in runtime_hosts):
+            default = await default_policy(self.resources)
+            for index, host in enumerate(runtime_hosts):
+                if not host.ssl.certificate_id:
+                    continue
+                configured = host.meta.get("extensions", {}).get(
+                    "tls_key_exchange", {"policy": "inherit"}
+                )
+                effective = resolve(configured, default, host.advanced_config)
+                ssl = host.ssl.model_copy(update={"exchange": effective})
+                runtime_hosts[index] = host.model_copy(update={"ssl": ssl})
         runtime_streams = [
             StreamRouteStore.RuntimeStream.model_validate(row) for row in streams["items"]
         ]

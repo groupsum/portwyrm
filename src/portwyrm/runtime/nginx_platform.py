@@ -75,7 +75,8 @@ def render_trusted_proxies(platform: PlatformConfig) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_default_site(platform: PlatformConfig) -> str:
+def render_default_site(platform: PlatformConfig, tls_lines: tuple[str, ...] = ()) -> str:
+    listener_tls = "".join(line + "\n" for line in tls_lines)
     mode = platform.default_site
     if mode == "congratulations":
         body = (
@@ -98,6 +99,7 @@ def render_default_site(platform: PlatformConfig) -> str:
         "  listen 443 ssl default_server;\n"
         f"{ipv6}"
         "  server_name _;\n"
+        f"{listener_tls}"
         "  ssl_reject_handshake on;\n"
         "  location ^~ /.well-known/acme-challenge/ {\n"
         "    root /data/acme-challenge;\n"

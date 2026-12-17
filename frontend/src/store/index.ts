@@ -19,7 +19,7 @@ function csrfToken(): string | undefined {
   return cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : undefined;
 }
 
-async function api(path: string, options: RequestInit = {}): Promise<any> {
+export async function api(path: string, options: RequestInit = {}): Promise<any> {
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
   if (options.body) headers.set('Content-Type', 'application/json');
@@ -131,7 +131,7 @@ function mapHost(row: Json, family: string, users: User[], certs: Certificate[],
     probeError: null,
     created: row.created_on, modified: row.modified_on,
     websocket: Boolean(row.allow_websocket_upgrade), caching: Boolean(row.caching_enabled),
-    blockExploits: Boolean(row.block_exploits), http2: Boolean(row.http2_support), forwardSsl: row.forward_scheme === 'https',
+    blockExploits: Boolean(row.block_exploits), http2: Boolean(row.http2_support), tlsKeyExchange: row.tls_key_exchange, forwardSsl: row.forward_scheme === 'https',
     lastError: row.last_error || null, activeGeneration: Number(row.generation || 0), forceHttps: Boolean(row.ssl_forced),
     hsts: Boolean(row.hsts_enabled), hstsSubdomains: Boolean(row.hsts_subdomains), customNginxConfig: row.advanced_config || '',
   };
@@ -143,10 +143,12 @@ function hostPayload(host: Partial<Host>): Json {
   const base: Json = {enabled: 1, certificate_id: Number(host.sslId || 0), access_list_id: Number(accessListIds[0] || 0), access_list_ids: accessListIds.map(Number), ssl_forced: host.forceHttps ? 1 : 0, hsts_enabled: host.hsts ? 1 : 0, hsts_subdomains: host.hstsSubdomains ? 1 : 0, advanced_config: host.customNginxConfig || ''};
   if (host.type === 'proxy') {
     const match = String(host.destination).match(/^([^:]+):\/\/([^:]+):(\d+)$/);
+    if (host.tlsKeyExchange) base.tls_key_exchange = base.certificate_id ? host.tlsKeyExchange : {policy: "inherit"};
     return {...base, domain_names: domains, forward_scheme: match?.[1] || 'http', forward_host: match?.[2] || '', forward_port: Number(match?.[3] || 80), allow_websocket_upgrade: host.websocket ? 1 : 0, caching_enabled: host.caching ? 1 : 0, block_exploits: host.blockExploits ? 1 : 0, http2_support: host.http2 ? 1 : 0};
   }
   if (host.type === 'redirect') {
     const match = String(host.destination).match(/^([^:]+):\/\/([^\s(]+)(?: \((\d+))?/);
+    if (host.tlsKeyExchange) base.tls_key_exchange = base.certificate_id ? host.tlsKeyExchange : {policy: "inherit"};
     return {...base, domain_names: domains, forward_scheme: match?.[1] || 'auto', forward_domain_name: match?.[2] || '', forward_http_code: Number(match?.[3] || 301), preserve_path: String(host.destination).includes('preserve path') ? 1 : 0};
   }
   if (host.type === 'stream') {

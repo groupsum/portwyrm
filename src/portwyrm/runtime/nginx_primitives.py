@@ -43,6 +43,13 @@ def ssl_lines(ssl: SSLSettings, *, stream: bool = False) -> list[str]:
         if stream
         else "  ssl_session_cache shared:SSL:50m;",
     ]
+    if not stream and ssl.exchange:
+        from portwyrm.tls_policy import directives
+
+        policy_lines = directives(ssl.exchange)
+        if "  ssl_session_cache off;" in policy_lines:
+            lines.pop()
+        lines.extend(policy_lines)
     if not stream and ssl.hsts:
         subdomains = "; includeSubDomains" if ssl.hsts_subdomains else ""
         lines.append(

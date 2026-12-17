@@ -83,9 +83,35 @@ class TableResources:
             },
         )
 
+    async def _tls_status(self, rows):
+        from portwyrm.tls_policy import default_policy, report
+
+        if any(row.get("certificate_id") for row in rows):
+            default = await default_policy(self)
+            for row in rows:
+                if row.get("certificate_id"):
+                    row["effective_tls_key_exchange"] = report(
+                        row.get("tls_key_exchange", {"policy": "inherit"}),
+                        default,
+                        row.get("advanced_config") or "",
+                    )
+        return rows
+
+    async def _validate_tls(self, collection, candidate):
+        from tigrbl import HTTPException
+
+        from portwyrm.errors import DomainValidationError
+        from portwyrm.tls_policy import validate_change
+
+        try:
+            await validate_change(self, collection, candidate)
+        except DomainValidationError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     async def list_resources(self, collection: str) -> list[Resource]:
         if collection in _HOST_KIND:
-            return await self.app.core.RoutingHostStore.list({"kind": _HOST_KIND[collection]})
+            rows = await self.app.core.RoutingHostStore.list({"kind": _HOST_KIND[collection]})
+            return await self._tls_status(rows) if collection == "proxy_hosts" else rows
         if collection in {"access_lists", "certificates"}:
             return await getattr(self.app.core, self._table_name(collection)).list({})
         else:
@@ -102,7 +128,10 @@ class TableResources:
                 row = await self.app.core.RoutingHostStore.read({"id": int(resource_id)})
                 if row.get("kind") != _HOST_KIND[collection]:
                     return None
-                return self._clean_aggregate(collection, row)
+                clean = self._clean_aggregate(collection, row)
+                if collection == "proxy_hosts":
+                    await self._tls_status([clean])
+                return clean
             elif collection in {"access_lists", "certificates"}:
                 row = await getattr(self.app.core, self._table_name(collection)).read(
                     {"id": int(resource_id)}
@@ -137,6 +166,7 @@ class TableResources:
         self, collection: str, payload: Resource, *, actor: Any | None = None
     ) -> Resource:
         candidate = dict(payload)
+        await self._validate_tls(collection, candidate)
         context = {"principal": actor}
         if collection in _HOST_KIND:
             candidate["kind"] = _HOST_KIND[collection]
@@ -187,6 +217,7 @@ class TableResources:
         if current is None:
             return None
         candidate = {**current, **payload}
+        await self._validate_tls(collection, candidate)
         context = {"principal": actor}
         if collection in _HOST_KIND:
             candidate.update({"id": int(resource_id), "kind": _HOST_KIND[collection]})
@@ -230,9 +261,13 @@ class TableResources:
         *,
         actor: Any | None = None,
     ) -> Resource | None:
-        if await self.get_resource(collection, resource_id) is None:
+        existing = await self.get_resource(collection, resource_id)
+        if existing is None:
             return None
         candidate = {**payload, "id": int(resource_id)}
+        if collection == "proxy_hosts" and "tls_key_exchange" in existing:
+            candidate.setdefault("tls_key_exchange", existing["tls_key_exchange"])
+        await self._validate_tls(collection, candidate)
         context = {"principal": actor}
         if collection in _HOST_KIND:
             candidate["kind"] = _HOST_KIND[collection]
@@ -460,6 +495,11 @@ class TableResources:
                 "metadata_json": {"compat": compat},
             }
         if collection == "settings":
+            if payload.get("key") == "tls_key_exchange":
+                from portwyrm.tls_policy import resolve, validate
+
+                policy = validate(payload.get("value"), global_policy=True)
+                resolve(policy, policy)
             return {
                 "key": str(payload.get("key", payload.get("id", ""))),
                 "value": payload.get("value", compat),

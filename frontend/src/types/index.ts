@@ -50,6 +50,7 @@ export interface Host {
   caching: boolean;
   blockExploits: boolean;
   http2: boolean;
+  tlsKeyExchange?: {policy: string; groups?: string[]};
   forwardSsl: boolean;
   lastError: string | null;
   activeGeneration: number;
