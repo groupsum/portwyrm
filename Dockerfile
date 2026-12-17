@@ -27,7 +27,10 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY . /app
-RUN uv pip install --system --no-cache "pip==26.1.2" "certbot==5.9.0" "certbot-dns-namecheap==1.0.0" "setuptools<81" . \
+# Supply locked runtime requirements explicitly so uv accepts pinned transitive
+# prereleases without enabling prereleases globally.
+RUN uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/runtime.txt \
+    && uv pip install --system --no-cache -r /tmp/runtime.txt "pip==26.1.2" "certbot==5.9.0" "certbot-dns-namecheap==1.0.0" "setuptools<81" . \
     && certbot plugins --authenticators | grep -F dns-namecheap
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf

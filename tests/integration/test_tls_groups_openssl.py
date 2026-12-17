@@ -44,7 +44,11 @@ def run():
             for g in HYBRID + STANDALONE
             if g in discover()["supported_groups"]
         )
-        config = "events {} http { access_log off; "
+        config = (
+            "pid nginx.pid; error_log stderr; events {} http { access_log off; "
+            "client_body_temp_path body; proxy_temp_path proxy; fastcgi_temp_path fastcgi; "
+            "uwsgi_temp_path uwsgi; scgi_temp_path scgi; "
+        )
         ports = {name: 8443 + i for i, (name, _) in enumerate(cases)}
         for name, policy in cases:
             default = render_default_site(
@@ -61,7 +65,7 @@ def run():
                 + " return 200 ok; }"
             )
         (root / "nginx.conf").write_text(config + "}")
-        cmd = ["nginx", "-p", str(root), "-c", str(root / "nginx.conf")]
+        cmd = ["nginx", "-e", "stderr", "-p", str(root), "-c", str(root / "nginx.conf")]
         subprocess.run(cmd, check=True)
         try:
 
