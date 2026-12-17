@@ -152,3 +152,7 @@ keys, the `certificates:download` scope. Existing read scopes and legacy
 `view` and `manage` grants do not grant downloads. Download-only keys can
 retrieve an owned archive by ID without permission to list or read metadata.
 The archive is served as an attachment and marked `Cache-Control: no-store`.
+
+### Optional native TLS extension
+
+PortWyrm capability version 2 adds `tls_key_exchange` to `GET /api/v2/capabilities`. The proxy-host extension accepts `inherit`, `system_default`, `hybrid_preferred`, `classical_only`, `hybrid_required` or `custom` with an ordered array of unique supported groups. Omission preserves the existing field on PUT and PATCH. [Policy tests](../../tests/runtime/test_tls_policy.py) cover inheritance and shared listeners.

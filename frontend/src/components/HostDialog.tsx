@@ -1,3 +1,4 @@
+import {TlsPolicy} from './TlsPolicy';
 import React, { useState, useEffect } from 'react';
 import { Host, HostType, Certificate, AccessList } from '../types';
 import {
@@ -72,6 +73,7 @@ export default function HostDialog({
   const [websocket, setWebsocket] = useState(true);
   const [caching, setCaching] = useState(false);
   const [blockExploits, setBlockExploits] = useState(true);
+  const [tls, setTls] = useState<Host['tlsKeyExchange']>();
   const [http2, setHttp2] = useState(true);
   const [forwardSsl, setForwardSsl] = useState(false);
 
@@ -130,6 +132,7 @@ export default function HostDialog({
       setWebsocket(editingHost.websocket);
       setCaching(editingHost.caching);
       setBlockExploits(editingHost.blockExploits);
+      setTls(editingHost.tlsKeyExchange);
       setHttp2(editingHost.http2);
       setForwardSsl(editingHost.forwardSsl);
       setCustomNginxConfig(editingHost.customNginxConfig || '');
@@ -155,6 +158,7 @@ export default function HostDialog({
       setWebsocket(true);
       setCaching(false);
       setBlockExploits(true);
+      setTls(undefined);
       setHttp2(true);
       setForwardSsl(false);
       setCustomNginxConfig('');
@@ -274,6 +278,7 @@ export default function HostDialog({
       if (websocket !== editingHost.websocket) return true;
       if (caching !== editingHost.caching) return true;
       if (blockExploits !== editingHost.blockExploits) return true;
+      if (JSON.stringify(tls) !== JSON.stringify(editingHost.tlsKeyExchange)) return true;
       if (http2 !== editingHost.http2) return true;
       if (forwardSsl !== editingHost.forwardSsl) return true;
       if (customNginxConfig !== (editingHost.customNginxConfig || '')) return true;
@@ -294,6 +299,7 @@ export default function HostDialog({
       if (websocket !== true) return true;
       if (caching !== false) return true;
       if (blockExploits !== true) return true;
+      if (tls) return true;
       if (http2 !== true) return true;
       if (forwardSsl !== false) return true;
       if (customNginxConfig !== '') return true;
@@ -400,6 +406,7 @@ export default function HostDialog({
       caching,
       blockExploits,
       http2,
+      tlsKeyExchange: tls,
       forwardSsl,
       forceHttps: sslId !== 'none' ? forceHttps : false,
       hsts: sslId !== 'none' ? hsts : false,
@@ -876,6 +883,7 @@ export default function HostDialog({
                   </label>
                 )}
 
+                {sslId !== 'none' && hostType === 'proxy' && <TlsPolicy value={tls} onChange={setTls}/>}
                 {/* Enable HTTP/2 */}
                 {sslId !== 'none' && hostType !== 'stream' && (
                   <label className="p-3 border border-slate-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 flex items-start gap-2 cursor-pointer select-none">

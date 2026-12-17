@@ -54,11 +54,24 @@ class NginxRenderer:
         quic_passthrough_hosts: Iterable[object] = (),
         access_lists: Iterable[AccessList] = (),
     ) -> RenderedConfiguration:
+        from portwyrm.tls_policy import check_listener, directives
+
+        proxy_hosts = tuple(proxy_hosts)
+        redirection_hosts = tuple(redirection_hosts)
+        dead_hosts = tuple(dead_hosts)
+        policies = [
+            host.ssl.exchange
+            for host in (*proxy_hosts, *redirection_hosts, *dead_hosts)
+            if host.ssl.certificate_id
+        ]
+        check_listener(policies)
+        # Group selection can precede SNI, so configure the rejecting default server too.
+        listener_tls = tuple(directives(policies[0])) if policies else ()
         access_lists = tuple(access_lists)
         access_by_id = {item.id: item for item in access_lists}
         files: dict[str, str] = {
             "nginx.conf": self.render_main(),
-            "http/default.conf": self.render_default_site(),
+            "http/default.conf": render_default_site(self.platform, listener_tls),
             "http/status.conf": self.render_status_site(),
             "include/trusted-proxies.conf": self.render_trusted_proxies(),
             "conf.d/include/proxy.conf": self.render_proxy_include(),

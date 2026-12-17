@@ -58,6 +58,7 @@ export default defineConfig({
       PORTWYRM_CERTIFICATE_ROOT: resolve(runtimeRoot, 'certificates'),
       PORTWYRM_INITIAL_ADMIN_EMAIL: 'accessibility@example.test',
       PORTWYRM_INITIAL_ADMIN_PASSWORD: 'Accessibility-Test-Password-123!',
+      PORTWYRM_INITIAL_ADMIN_REQUIRE_PASSWORD_CHANGE: process.env.PORTWYRM_INITIAL_ADMIN_REQUIRE_PASSWORD_CHANGE || '1',
       PORTWYRM_NGINX_RUNTIME: '0',
     },
   },

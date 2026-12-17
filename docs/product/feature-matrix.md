@@ -182,3 +182,11 @@ Acceptance and verification: [UI error messages](../testing/ui-error-messages.md
 ### Current npmctl verification slice
 
 A fresh Portwyrm image passed 7 selected npmctl E2E tests, including owner-scoped deletion and prune. Full p100 completion still requires the broader resource and backend matrices.
+
+### Inbound HTTPS key exchange
+
+Fresh installs prefer X25519MLKEM768 and SecP256r1MLKEM768 with classical fallback. Existing installations without a stored policy retain backend defaults. Administrators can change this in Settings > Runtime & persistence. Hosts inherit by default. Select custom for SecP384r1MLKEM1024 or standalone ML-KEM.
+
+NGINX can select a group before SNI. All HTTPS virtual hosts sharing port 443 must resolve to compatible directives. Use a separate instance for a different policy. Hybrid required restricts the listener to TLS 1.3 hybrid negotiation and disables session resumption. QUIC passthrough and upstream TLS are independent.
+
+Evidence includes [policy and CRUD tests](../../tests/runtime/test_tls_policy.py), [NGINX interoperability](../../tests/integration/test_tls_groups_openssl.py) and [responsive settings](../../frontend/tests/tls-policy.spec.mjs). Run the browser test separately with a fresh PORTWYRM_A11Y_RUNTIME and PORTWYRM_INITIAL_ADMIN_REQUIRE_PASSWORD_CHANGE=0.

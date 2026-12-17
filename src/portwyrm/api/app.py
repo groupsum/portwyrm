@@ -57,6 +57,13 @@ def create_app(*, settings: PortwyrmSettings | None = None, engine: Any | None =
                 )
                 raise
         if resources is not None and not await resources.list_resources("users"):
+            # Seed only fresh instances. Upgrades with users retain the backend defaults.
+            if not await resources.list_resources(
+                "settings"
+            ) and not await resources.list_resources("proxy_hosts"):
+                await resources.create_resource(
+                    "settings", {"key": "tls_key_exchange", "value": {"policy": "hybrid_preferred"}}
+                )
             email = os.getenv("PORTWYRM_INITIAL_ADMIN_EMAIL") or os.getenv("INITIAL_ADMIN_EMAIL")
             password = os.getenv("PORTWYRM_INITIAL_ADMIN_PASSWORD") or os.getenv(
                 "INITIAL_ADMIN_PASSWORD"

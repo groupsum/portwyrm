@@ -35,12 +35,16 @@ from portwyrm.health import (
     derive_host_summary,
 )
 from portwyrm.kernel_support import ConfigDict, delete, field_validator, model_validator, select
+from portwyrm.tls_policy import SYSTEM
+from portwyrm.tls_policy import resolve as resolve_tls
+from portwyrm.tls_policy import validate as validate_tls
 
 from .base import APPEND_ONLY_PROFILE, READ_ONLY_PROFILE, ManagedPortwyrmTable, PortwyrmTable, acol
 from .compat import extension_metadata, extensions, iso
 from .health import ProxyHostHealthObservationStore
 
 _HOST_KNOWN = {
+    "effective_tls_key_exchange",
     "id",
     "kind",
     "owner_principal_id",
@@ -207,6 +211,7 @@ class RoutingHostStore(ManagedPortwyrmTable):
         hsts: bool = False
         hsts_subdomains: bool = False
         trust_forwarded_proto: bool = False
+        exchange: dict[str, Any] = Field(default_factory=dict)
 
         def normalized(self) -> Self:
             certificate_id = int(self.certificate_id or 0)
@@ -218,6 +223,7 @@ class RoutingHostStore(ManagedPortwyrmTable):
             hsts = forced and bool(self.hsts)
             return type(self)(
                 certificate_id=certificate_id,
+                exchange=self.exchange,
                 forced=forced,
                 http2=bool(self.http2),
                 hsts=hsts,
@@ -714,6 +720,11 @@ class RoutingHostStore(ManagedPortwyrmTable):
                     "forward_http_code must be one of 301, 302, 307, or 308"
                 )
         certificate_id = int(payload.get("certificate_id") or 0)
+        if "tls_key_exchange" in payload:
+            policy = validate_tls(payload["tls_key_exchange"])
+            if kind.value != "proxy" or (not certificate_id and policy["policy"] != "inherit"):
+                raise DomainValidationError("Key exchange requires a TLS proxy host")
+            resolve_tls(policy, SYSTEM, str(payload.get("advanced_config") or ""))
         force_ssl = bool(payload.get("ssl_forced", payload.get("force_ssl", False)))
         hsts_enabled = bool(payload.get("hsts_enabled", False))
         hsts_subdomains = bool(payload.get("hsts_subdomains", False))
