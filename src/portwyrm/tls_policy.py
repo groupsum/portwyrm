@@ -61,12 +61,14 @@ def _accepts(binary, expression):
         path = Path(tmp) / "probe.conf"
         path.write_text(
             "error_log stderr; pid probe.pid; events {} http { "
+            "client_body_temp_path body; proxy_temp_path proxy; fastcgi_temp_path fastcgi; "
+            "uwsgi_temp_path uwsgi; scgi_temp_path scgi; "
             "access_log off; server { listen 127.0.0.1:8443 ssl; "
             "ssl_reject_handshake on; ssl_ecdh_curve " + expression + "; } }"
         )
         return (
             subprocess.run(
-                [binary, "-t", "-q", "-p", tmp, "-c", str(path)],
+                [binary, "-e", "stderr", "-t", "-q", "-p", tmp, "-c", str(path)],
                 capture_output=True,
                 timeout=3,
                 check=False,

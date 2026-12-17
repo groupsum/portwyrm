@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -107,6 +108,12 @@ def run():
                 probe(name, policy["groups"][0])
         finally:
             subprocess.run([*cmd, "-s", "stop"], check=True)
+            # The signal sender exits before the master removes its PID file.
+            for _ in range(100):
+                if not (root / "nginx.pid").exists():
+                    break
+                time.sleep(0.02)
+            assert not (root / "nginx.pid").exists()
 
 
 def test_openssl_groups():
