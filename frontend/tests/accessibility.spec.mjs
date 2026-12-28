@@ -250,9 +250,28 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.getByRole('button', {name: 'Actions for Browser lifecycle token'}).click();
   await page.getByRole('button', {name: 'Extend expiry 90 days'}).click();
   await expect(page.getByText('Token expiry extended by 90 days')).toBeVisible();
+
+  const tokenActions = page.getByRole('button', {name: 'Actions for Browser lifecycle token'});
+  await tokenActions.click();
+  await page.getByRole('button', {name: 'Rotate token'}).click();
+  const rotateConfirmation = page.getByRole('alertdialog', {name: 'Rotate access token?'});
+  await expect(rotateConfirmation.getByRole('button', {name: 'Rotate token'})).toBeFocused();
+  const rotationRequests = [];
+  const recordRotation = request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/rotate')) {
+      rotationRequests.push(request.method());
+    }
+  };
+  page.on('request', recordRotation);
+  await page.keyboard.press('Escape');
+  await expect(rotateConfirmation).toHaveCount(0);
+  await expect(tokenActions).toBeFocused();
+  expect(rotationRequests).toEqual([]);
   await page.getByRole('button', {name: 'Actions for Browser lifecycle token'}).click();
   await page.getByRole('button', {name: 'Rotate token'}).click();
   await page.getByRole('button', {name: 'Rotate token'}).last().click();
+  await expect.poll(() => rotationRequests.length).toBe(1);
+  page.off('request', recordRotation);
   await expect(page.getByRole('region', {name: 'New access token'})).toBeVisible();
   await page.getByRole('button', {name: 'Dismiss token value'}).click();
   const activeTokenRow = page.getByRole('row').filter({hasText: /Browser lifecycle token.*Active/});
@@ -323,6 +342,26 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   expect(pageErrors).toEqual([]);
   await reveal.getByRole('button', {name: 'Dismiss token value'}).click();
   await page.unroute('**/api/v2/tokens');
+
+  await page.goto('/ui/hosts');
+  await page.getByRole('button', {name: 'New Host'}).click();
+  const hostName = page.getByPlaceholder('app.example.com, api.example.com');
+  await hostName.fill('unsaved.example.test');
+  const cancelHostEditor = page.getByRole('button', {name: 'Cancel', exact: true});
+  await cancelHostEditor.focus();
+  await cancelHostEditor.press('Enter');
+  const discardChanges = page.getByRole('alertdialog', {name: 'Discard unsaved changes?'});
+  const discardButton = discardChanges.getByRole('button', {name: 'Discard changes'});
+  await expect(discardButton).toBeFocused();
+
+  await discardButton.press('Escape');
+  await expect(discardChanges).toHaveCount(0);
+  await expect(cancelHostEditor).toBeFocused();
+  await expect(hostName).toHaveValue('unsaved.example.test');
+
+  await cancelHostEditor.press('Enter');
+  await discardButton.click();
+  await expect(hostName).toHaveCount(0);
 
   const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'portwyrm_csrf');
   expect(csrf).toBeTruthy();

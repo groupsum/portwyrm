@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
 type ToastTone = 'success' | 'error' | 'info';
@@ -16,13 +16,18 @@ interface FeedbackApi {
 }
 
 interface ToastItem { id: number; message: string; tone: ToastTone }
-interface PendingConfirm extends ConfirmRequest { resolve: (accepted: boolean) => void }
+interface PendingConfirm extends ConfirmRequest {
+  resolve: (accepted: boolean) => void;
+  trigger: HTMLElement | null;
+}
 
 const FeedbackContext = createContext<FeedbackApi | null>(null);
 
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [pending, setPending] = useState<PendingConfirm | null>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const nextId = useRef(1);
 
   const toast = useCallback((message: string, tone: ToastTone = 'info') => {
@@ -32,13 +37,38 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const confirm = useCallback((request: ConfirmRequest) => new Promise<boolean>(resolve => {
-    setPending({ ...request, resolve });
+    const focused = document.activeElement;
+    setPending({ ...request, resolve, trigger: focused instanceof HTMLElement ? focused : null });
   }), []);
 
-  const settle = (accepted: boolean) => {
-    pending?.resolve(accepted);
+  const settle = useCallback((accepted: boolean) => {
+    if (!pending) return;
     setPending(null);
-  };
+    if (!accepted && returnFocus.current?.isConnected) returnFocus.current.focus();
+    returnFocus.current = null;
+    pending.resolve(accepted);
+  }, [pending]);
+
+  useEffect(() => {
+    if (!pending) return;
+
+    // A closing action menu restores its row button during effect cleanup.
+    const focused = document.activeElement;
+    returnFocus.current = pending.trigger?.isConnected ? pending.trigger
+      : focused instanceof HTMLElement ? focused : null;
+    confirmButton.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      // Close this confirmation before any underlying dialog handles Escape.
+      event.stopPropagation();
+      settle(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [pending, settle]);
 
   return <FeedbackContext.Provider value={{ toast, confirm }}>
     {children}
@@ -49,7 +79,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
           <div className="min-w-0 flex-1"><h2 id="feedback-confirm-title" className="font-extrabold text-slate-900 dark:text-zinc-100">{pending.title}</h2><p id="feedback-confirm-description" className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-zinc-400">{pending.description}</p></div>
           <button type="button" onClick={() => settle(false)} aria-label="Close confirmation" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"><X className="h-4 w-4" /></button>
         </div>
-        <div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => settle(false)} className="rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">Cancel</button><button type="button" autoFocus onClick={() => settle(true)} className={`rounded-xl px-4 py-2.5 text-xs font-bold text-white ${pending.destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}>{pending.confirmLabel || 'Continue'}</button></div>
+        <div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => settle(false)} className="rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">Cancel</button><button type="button" ref={confirmButton} onClick={() => settle(true)} className={`rounded-xl px-4 py-2.5 text-xs font-bold text-white ${pending.destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}>{pending.confirmLabel || 'Continue'}</button></div>
       </section>
     </div>}
     <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed bottom-6 right-6 z-[140] flex w-[min(24rem,calc(100vw-3rem))] flex-col gap-2">
