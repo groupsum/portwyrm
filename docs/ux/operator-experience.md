@@ -34,7 +34,7 @@ states so failure is visible and recoverable.
 | State | Behavior |
 |---|---|
 | Loading | skeleton matching final geometry; preserve filters and table shape |
-| Empty | explain the resource and show the permitted primary action |
+| Empty | explain the resource and show the permitted primary action; an empty certificate inventory or filter displays a zero range and disables pagination. When the last page disappears, [rows and controls](../testing/certificate-pagination.md) follow the last available page. |
 | Error | specific cause, retry, correlation ID, and retained input |
 | Read-only | show fields; explain unavailable actions |
 | Hidden | deny navigation and direct routes without count/metadata leakage |

@@ -151,13 +151,13 @@ export default function CertificatesView({
     return result;
   }, [certificates, hosts, searchTerm, providerFilter, statusFilter, expiryFilter, assignmentFilter, sortField, sortOrder]);
 
-  // Paginated certificates
-  const paginatedCerts = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredCerts.slice(startIndex, startIndex + itemsPerPage);
-  }, [filteredCerts, currentPage]);
-
-  const totalPages = Math.ceil(filteredCerts.length / itemsPerPage) || 1;
+  // Clamp the range when a filter or refresh leaves fewer pages.
+  const totalCertificates = filteredCerts.length;
+  const totalPages = Math.max(1, Math.ceil(totalCertificates / itemsPerPage));
+  const visiblePage = Math.min(currentPage, totalPages);
+  const pageStart = (visiblePage - 1) * itemsPerPage;
+  const pageEnd = Math.min(pageStart + itemsPerPage, totalCertificates);
+  const paginatedCerts = filteredCerts.slice(pageStart, pageEnd);
 
   const handleCertSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -494,13 +494,13 @@ export default function CertificatesView({
         {/* TABLE PAGINATION FOOTER */}
         <div className="px-6 py-4 bg-slate-50/50 dark:bg-zinc-900/40 border-t border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between">
           <span className="text-xs text-slate-500 dark:text-zinc-400 font-semibold">
-            Showing <strong className="text-slate-700 dark:text-zinc-200">{(currentPage - 1) * itemsPerPage + 1}</strong> to <strong className="text-slate-700 dark:text-zinc-200">{Math.min(currentPage * itemsPerPage, filteredCerts.length)}</strong> of <strong className="text-slate-700 dark:text-zinc-200">{filteredCerts.length}</strong> certificate profiles
+            Showing <strong className="text-slate-700 dark:text-zinc-200">{totalCertificates === 0 ? 0 : pageStart + 1}</strong> to <strong className="text-slate-700 dark:text-zinc-200">{pageEnd}</strong> of <strong className="text-slate-700 dark:text-zinc-200">{totalCertificates}</strong> certificate profiles
           </span>
 
           <div className="flex gap-1.5">
             <button
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(Math.max(visiblePage - 1, 1))}
+              disabled={visiblePage === 1}
               className="p-1.5 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 rounded-lg disabled:opacity-40 transition-colors cursor-pointer"
               title="Previous Page"
             >
@@ -512,7 +512,7 @@ export default function CertificatesView({
                 key={num}
                 onClick={() => setCurrentPage(num)}
                 className={`w-8 h-8 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                  currentPage === num
+                  visiblePage === num
                     ? 'bg-slate-900 border-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
                     : 'bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900'
                 }`}
@@ -522,8 +522,8 @@ export default function CertificatesView({
             ))}
 
             <button
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(Math.min(visiblePage + 1, totalPages))}
+              disabled={visiblePage === totalPages}
               className="p-1.5 bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 rounded-lg disabled:opacity-40 transition-colors cursor-pointer"
               title="Next Page"
             >
