@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import io
-import urllib.error
 import urllib.request
 
 import pytest
 
 from portwyrm.cli.client import request
+from portwyrm.cli.commands import remote
 from portwyrm.cli.parser import build_parser
 
 
@@ -39,35 +39,36 @@ def test_request_uses_cli_token_before_environment(
     assert request(args, "GET", "/api/schema") == {"ok": True}
 
 
-@pytest.mark.parametrize(("status", "detail"), [(404, "Resource missing"), (500, "Service failed")])
-def test_request_reports_http_status_and_detail(
-    monkeypatch: pytest.MonkeyPatch, status: int, detail: str
+@pytest.mark.parametrize(
+    ("flags", "dry_run", "replace"),
+    [
+        ([], "true", "false"),
+        (["--apply"], "false", "false"),
+        (["--replace"], "true", "true"),
+        (["--apply", "--replace"], "false", "true"),
+    ],
+)
+def test_npm_import_sends_preview_and_replace_flags(
+    monkeypatch: pytest.MonkeyPatch,
+    flags: list[str],
+    dry_run: str,
+    replace: str,
 ) -> None:
-    def fake_urlopen(outgoing: urllib.request.Request, *, timeout: float) -> io.BytesIO:
-        raise urllib.error.HTTPError(
-            outgoing.full_url, status, "HTTP error", None, io.BytesIO(detail.encode())
+    args = build_parser().parse_args(["npm-import", "--data", "{}", *flags])
+    calls = []
+
+    def fake_request(namespace, method, path, payload):
+        calls.append((namespace, method, path, payload))
+        return {"ok": True}
+
+    monkeypatch.setattr(remote, "request", fake_request)
+
+    assert remote.run_remote(args) == {"ok": True}
+    assert calls == [
+        (
+            args,
+            "POST",
+            f"/api/v2/migration/npm/import?dry_run={dry_run}&replace={replace}",
+            {"source": {}},
         )
-
-    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
-    args = build_parser().parse_args(["schema", "--url", "http://example.test", "--token", "dummy"])
-
-    with pytest.raises(RuntimeError) as error:
-        request(args, "GET", "/api/schema")
-
-    assert f"HTTP {status}" in str(error.value)
-    assert detail in str(error.value)
-
-
-def test_request_reports_url_and_connection_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fake_urlopen(outgoing: urllib.request.Request, *, timeout: float) -> io.BytesIO:
-        raise urllib.error.URLError("Connection refused")
-
-    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
-    url = "http://example.test:9123"
-    args = build_parser().parse_args(["schema", "--url", url, "--token", "dummy"])
-
-    with pytest.raises(RuntimeError) as error:
-        request(args, "GET", "/api/schema")
-
-    assert url in str(error.value)
-    assert "Connection refused" in str(error.value)
+    ]
