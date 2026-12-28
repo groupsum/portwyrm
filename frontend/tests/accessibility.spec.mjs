@@ -84,6 +84,32 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await nextPage.click();
   await expect(showRange(9, 10, 10)).toBeVisible();
   await expect(nextPage).toBeDisabled();
+  // Exercise the store refresh without resetting pagination via a filter or reload.
+  const certificateItem = '**/api/nginx/certificates/*';
+  await page.route(certificateItem, route => {
+    const request = route.request();
+    const id = Number(new URL(request.url()).pathname.split('/').pop());
+    if (request.method() !== 'DELETE' || id !== certificates.at(-1)?.id) {
+      return route.abort();
+    }
+    certificates.pop();
+    return route.fulfill({json: true});
+  });
+  const deleteCertificate = async name => {
+    await page.getByRole('button', {name: 'Actions for ' + name, exact: true}).click();
+    await page.getByRole('button', {name: 'Delete Certificate', exact: true}).click();
+  };
+  await deleteCertificate('Certificate 10');
+  await expect(showRange(9, 9, 9)).toBeVisible();
+  await expect(previousPage).toBeEnabled();
+  await deleteCertificate('Certificate 09');
+  await expect(showRange(1, 8, 8)).toBeVisible();
+  await expect(page.getByRole('row', {name: /Certificate 01/})).toBeVisible();
+  await expect(page.getByRole('row', {name: /Certificate 08/})).toBeVisible();
+  await expect(previousPage).toBeDisabled();
+  await expect(nextPage).toBeDisabled();
+  await page.unroute(certificateItem);
+
   await page.getByLabel('Search certificate profiles').fill('No matching certificate');
   await expect(showRange(0, 0, 0)).toBeVisible();
   await expect(previousPage).toBeDisabled();
