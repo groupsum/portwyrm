@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { AuditLog, User } from '../types';
 import { formatDate } from '../utils/formatting';
 import {
@@ -28,6 +28,15 @@ export default function AuditView({ auditLogs, currentUser, onClearLogs }: Audit
   const [actorFilter, setActorFilter] = useState('all');
   const [outcomeFilter, setOutcomeFilter] = useState('all');
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const hasActiveFilters = searchTerm !== '' || actorFilter !== 'all' || outcomeFilter !== 'all';
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setActorFilter('all');
+    setOutcomeFilter('all');
+    searchInput.current?.focus();
+  };
 
   // Filter lists
   const uniqueActors = useMemo(() => {
@@ -89,6 +98,7 @@ export default function AuditView({ auditLogs, currentUser, onClearLogs }: Audit
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
           <input
             type="text"
+            ref={searchInput}
             aria-label="Search audit logs"
             placeholder="Search resources, actions, diff text, summary logs..."
             value={searchTerm}
@@ -126,6 +136,15 @@ export default function AuditView({ auditLogs, currentUser, onClearLogs }: Audit
             <option value="Rolled Back">Rolled Back</option>
           </select>
         </div>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <RefreshCw aria-hidden="true" className="h-4 w-4" /> Reset filters
+          </button>
+        )}
       </div>
 
       {/* AUDIT LOG TABLE */}
