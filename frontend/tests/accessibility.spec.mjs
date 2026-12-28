@@ -61,6 +61,35 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
     await assertNoAxeViolations(page, route);
   }
 
+  await page.route('**/api/users', route => route.fulfill({json: [
+    {id: 21, nickname: 'night.shift', name: 'Riley Chen'},
+    {id: 22, nickname: 'weekend.shift', name: 'Dana Park'},
+    {id: 23, nickname: 'policy.steward', name: 'Sam Taylor'},
+  ]}));
+  await page.route('**/api/nginx/access-lists', route => route.fulfill({json: [
+    {
+      id: 31,
+      name: 'Relay operators',
+      owner_user_id: 23,
+      identity_ids: [99, 21],
+      clients: [{directive: 'allow', address: '192.0.2.0/24'}],
+    },
+    {id: 32, name: 'Backup operators', identity_ids: [22]},
+  ]}));
+  await page.goto('/ui/access-lists');
+  const accessListSearch = page.getByPlaceholder('Search access list names, rules, assigned usernames...');
+  const relayList = page.getByRole('heading', {name: 'Relay operators'});
+  const backupList = page.getByRole('heading', {name: 'Backup operators'});
+  await expect(relayList).toBeVisible();
+  await expect(backupList).toBeVisible();
+  for (const query of ['NIGHT.SHIFT', 'riley chen', 'POLICY.STEWARD', 'relay operators', '192.0.2.0/24']) {
+    await accessListSearch.fill(query);
+    await expect(relayList, `access list matching "${query}"`).toBeVisible();
+    await expect(backupList).toHaveCount(0);
+  }
+  await page.unroute('**/api/users');
+  await page.unroute('**/api/nginx/access-lists');
+
   await page.goto('/ui/certificates');
   const previousPage = page.getByRole('button', {name: 'Previous Page'});
   const nextPage = page.getByRole('button', {name: 'Next Page'});
