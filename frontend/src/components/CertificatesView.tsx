@@ -15,6 +15,8 @@ import {
   Key,
   ChevronLeft,
   ChevronRight,
+  ArrowUp,
+  ArrowDown,
   ArrowUpDown
 } from 'lucide-react';
 import { provenanceCaption } from '../utils/provenance';
@@ -88,6 +90,25 @@ export default function CertificatesView({
       setSortField(field);
       setSortOrder('asc');
     }
+  };
+
+  const renderSortHeader = (field: typeof sortField, label: string) => {
+    const active = sortField === field;
+    const direction = sortOrder === 'asc' ? 'ascending' : 'descending';
+    const Icon = active ? (sortOrder === 'asc' ? ArrowUp : ArrowDown) : ArrowUpDown;
+
+    return (
+      <th scope="col" aria-sort={active ? direction : undefined}>
+        <button
+          type="button"
+          onClick={() => handleSort(field)}
+          className="flex w-full cursor-pointer items-center gap-1.5 px-6 py-4 text-left uppercase select-none hover:bg-slate-100/50 dark:hover:bg-zinc-800/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 dark:focus-visible:ring-indigo-400"
+        >
+          {label}
+          <Icon className="h-3 w-3 text-slate-400" aria-hidden="true" />
+        </button>
+      </th>
+    );
   };
 
   const filteredCerts = useMemo(() => {
@@ -354,31 +375,11 @@ export default function CertificatesView({
         <table className="w-full border-collapse text-left text-sm text-slate-500 dark:text-zinc-400">
           <thead className="bg-slate-50/50 dark:bg-zinc-900/60 text-slate-700 dark:text-zinc-300 text-xs uppercase font-extrabold border-b border-slate-200/80 dark:border-zinc-800">
             <tr>
-              <th scope="col" className="px-6 py-4 cursor-pointer hover:bg-slate-100/50 dark:hover:bg-zinc-800/50 select-none" onClick={() => handleSort('name')}>
-                <div className="flex items-center gap-1.5">
-                  Name
-                  <ArrowUpDown className="h-3 w-3 text-slate-400" />
-                </div>
-              </th>
+              {renderSortHeader('name', 'Name')}
               <th scope="col" className="px-6 py-4">Domains</th>
-              <th scope="col" className="px-6 py-4 cursor-pointer hover:bg-slate-100/50 dark:hover:bg-zinc-800/50 select-none" onClick={() => handleSort('provider')}>
-                <div className="flex items-center gap-1.5">
-                  Authority
-                  <ArrowUpDown className="h-3 w-3 text-slate-400" />
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-4 cursor-pointer hover:bg-slate-100/50 dark:hover:bg-zinc-800/50 select-none" onClick={() => handleSort('status')}>
-                <div className="flex items-center gap-1.5">
-                  Status
-                  <ArrowUpDown className="h-3 w-3 text-slate-400" />
-                </div>
-              </th>
-              <th scope="col" className="px-6 py-4 cursor-pointer hover:bg-slate-100/50 dark:hover:bg-zinc-800/50 select-none" onClick={() => handleSort('expiration')}>
-                <div className="flex items-center gap-1.5">
-                  Expires
-                  <ArrowUpDown className="h-3 w-3 text-slate-400" />
-                </div>
-              </th>
+              {renderSortHeader('provider', 'Authority')}
+              {renderSortHeader('status', 'Status')}
+              {renderSortHeader('expiration', 'Expires')}
               <th scope="col" className="px-6 py-4">Usage</th>
             </tr>
           </thead>
