@@ -49,9 +49,13 @@ status_notes:
     note: "Specify audit filter reset for issue #51."
     status: "accepted"
   -
-    status: "accepted"
-    note: "Specify audit search whitespace behavior for issue #53."
     at: "2026-12-28T13:05:18Z"
+    note: "Specify audit search whitespace behavior for issue #53."
+    status: "accepted"
+  -
+    status: "accepted"
+    note: "Specify assigned username matching for issue #48."
+    at: "2026-12-28T13:05:31Z"
 references: []
 body: |-
   The control-plane UI MUST provide dashboard, host, certificate, access-list, user, access-token, activity, settings, and system-health flows. Access tokens MUST have a first-class routed page rather than a nested modal. The page MUST distinguish self-management from explicitly authorized cross-user administration; support list, issue, one-time secret reveal, rotate, expiry update, and revoke; use product-neutral labels; and represent forbidden, read-only, empty, loading, validation, error, success, and destructive-confirmation states. Browser acceptance MUST operate these controls, not merely visit the page. The broader UI MUST represent saving, pending, activation failure, degraded runtime, certificate risk, and destructive dependency states. Proxy-host rows and details MUST independently expose administrative, deployment, and observed reachability state according to spc:1018. Host inventory MUST distinguish human, automation-managed, and system provenance and display non-empty meta.managed_by values verbatim. Responsive behavior, keyboard operation, focus management, semantic forms and tables, reduced motion, 200 percent zoom, and WCAG 2.2 AA are release requirements.
@@ -60,6 +64,7 @@ body: |-
   The one-time access token reveal MUST retain the token and give manual copy instructions when clipboard access fails. It MUST confirm success only after the clipboard write completes. Feedback MUST omit the token value. See docs/testing/access-token-copy.md and evd:browser.identity.access-token-copy.t1.
   Audit search, actor, and outcome filters MUST be reset together through a keyboard-accessible action that returns focus to the search. Resetting these filters MUST NOT modify audit records. See docs/testing/audit-filter-reset.md and evd:browser.experience.audit-filter-reset.t1.
   Audit search MUST ignore leading and trailing whitespace and match case-insensitively while preserving spaces inside a query. Whitespace-only queries MUST leave actor and outcome filters in effect. See docs/testing/audit-search-whitespace.md and evd:browser.experience.audit-search-whitespace.t1.
+  Access list search MUST match assigned identities by username or display name case-insensitively and continue to match list names, owners, and subnet rules. See docs/testing/access-list-search.md and evd:browser.experience.access-list-search.t1.
 spec_kind: "normative"
 adr_ids:
   - "adr:1001"

@@ -84,7 +84,13 @@ export default function AccessListsView({
       result = result.filter(a =>
         a.name.toLowerCase().includes(q) ||
         a.ownerName.toLowerCase().includes(q) ||
-        a.identityIds.some(id => identities.find(identity => identity.id === id)?.displayName.toLowerCase().includes(q)) ||
+        a.identityIds.some(id => {
+          const identity = identities.find(candidate => candidate.id === id);
+          return identity && (
+            identity.username.toLowerCase().includes(q) ||
+            identity.displayName.toLowerCase().includes(q)
+          );
+        }) ||
         a.rules.some(r => r.subnet.toLowerCase().includes(q))
       );
     }
