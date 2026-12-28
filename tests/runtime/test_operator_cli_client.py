@@ -6,6 +6,7 @@ import urllib.request
 import pytest
 
 from portwyrm.cli.client import request
+from portwyrm.cli.commands import remote
 from portwyrm.cli.parser import build_parser
 
 
@@ -36,3 +37,38 @@ def test_request_uses_cli_token_before_environment(
     args = build_parser().parse_args(["schema", "--url", "http://example.test", *token_args])
 
     assert request(args, "GET", "/api/schema") == {"ok": True}
+
+
+@pytest.mark.parametrize(
+    ("flags", "dry_run", "replace"),
+    [
+        ([], "true", "false"),
+        (["--apply"], "false", "false"),
+        (["--replace"], "true", "true"),
+        (["--apply", "--replace"], "false", "true"),
+    ],
+)
+def test_npm_import_sends_preview_and_replace_flags(
+    monkeypatch: pytest.MonkeyPatch,
+    flags: list[str],
+    dry_run: str,
+    replace: str,
+) -> None:
+    args = build_parser().parse_args(["npm-import", "--data", "{}", *flags])
+    calls = []
+
+    def fake_request(namespace, method, path, payload):
+        calls.append((namespace, method, path, payload))
+        return {"ok": True}
+
+    monkeypatch.setattr(remote, "request", fake_request)
+
+    assert remote.run_remote(args) == {"ok": True}
+    assert calls == [
+        (
+            args,
+            "POST",
+            f"/api/v2/migration/npm/import?dry_run={dry_run}&replace={replace}",
+            {"source": {}},
+        )
+    ]
