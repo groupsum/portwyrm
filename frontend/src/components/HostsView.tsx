@@ -33,6 +33,11 @@ import { generateNginxConfig } from '../utils/nginxConfig';
 import CodeBlock, { SideBySideCodeDiff } from './CodeBlock';
 import HostStatusBadges from './HostStatusBadges';
 
+interface DomainCopy {
+  key: string;
+  complete: boolean;
+}
+
 interface HostsViewProps {
   hosts: Host[];
   certificates: Certificate[];
@@ -100,8 +105,8 @@ export default function HostsView({
   const itemsPerPage = 10;
 
   // Extra Row Actions modals
-  const [copiedHostId, setCopiedHostId] = useState<string | null>(null);
-  const [copiedDomainKey, setCopiedDomainKey] = useState<string | null>(null);
+  const [hostCopy, setHostCopy] = useState<DomainCopy | null>(null);
+  const [domainCopy, setDomainCopy] = useState<DomainCopy | null>(null);
   const [inspectedConfigHost, setInspectedConfigHost] = useState<Host | null>(null);
   const [inspectedAuditHost, setInspectedAuditHost] = useState<Host | null>(null);
   const [viewVersionId, setViewVersionId] = useState('');
@@ -117,18 +122,24 @@ export default function HostsView({
     setCurrentPage(1);
   }, [searchTerm, hostTypeFilter, statusFilter, ownerFilter, sslFilter, accessFilter]);
 
-  // Handle Copy Domains helper
-  const handleCopyDomains = (hostId: string, domainsText: string) => {
-    void navigator.clipboard.writeText(domainsText);
-    setCopiedHostId(hostId);
-    setTimeout(() => setCopiedHostId(null), 1500);
-  };
+  const copyDomains = async (
+    key: string,
+    text: string,
+    setCopy: React.Dispatch<React.SetStateAction<DomainCopy | null>>,
+  ) => {
+    const pending = { key, complete: false };
+    setCopy(pending);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setCopy(current => current === pending ? null : current);
+      feedback.toast('Unable to copy routing domains. Select the domain text to copy it manually.', 'error');
+      return;
+    }
 
-  const handleCopyDomain = (hostId: string, domain: string) => {
-    const key = `${hostId}:${domain}`;
-    void navigator.clipboard.writeText(domain);
-    setCopiedDomainKey(key);
-    setTimeout(() => setCopiedDomainKey(current => current === key ? null : current), 1500);
+    const copied = { key, complete: true };
+    setCopy(current => current === pending ? copied : current);
+    setTimeout(() => setCopy(current => current === copied ? null : current), 1500);
   };
 
   const sourceDomainHref = (host: Host, domain: string) => {
@@ -654,12 +665,12 @@ ${customDirectives}
                                       )}
                                       <button
                                         type="button"
-                                        onClick={() => handleCopyDomain(host.id, dom)}
+                                        onClick={() => void copyDomains(copyKey, dom, setDomainCopy)}
                                         className="self-stretch border-l border-slate-200 px-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 dark:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                                         title={`Copy ${dom}`}
                                         aria-label={`Copy source domain ${dom}`}
                                       >
-                                        {copiedDomainKey === copyKey ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                                        {domainCopy?.complete && domainCopy.key === copyKey ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
                                       </button>
                                     </span>
                                   );
@@ -667,11 +678,11 @@ ${customDirectives}
                               </div>
                               <div className="flex items-center gap-2">
                                 <button
-                                  onClick={() => handleCopyDomains(host.id, host.source)}
+                                  onClick={() => void copyDomains(host.id, host.source, setHostCopy)}
                                   className="text-slate-600 hover:text-slate-800 dark:text-zinc-300 dark:hover:text-zinc-100 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                                   title="Copy all domains to clipboard"
                                 >
-                                  {copiedHostId === host.id ? (
+                                  {hostCopy?.complete && hostCopy.key === host.id ? (
                                     <>
                                       <Check className="h-3 w-3 text-emerald-500" />
                                       <span className="text-emerald-600">Copied!</span>
