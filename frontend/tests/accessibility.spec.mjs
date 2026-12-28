@@ -195,6 +195,41 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.getByRole('button', {name: 'Probe Upstream Now'}).click();
   await expect(page.getByTitle(/Reachability: Offline/)).toBeVisible();
   await assertNoAxeViolations(page, 'host health states');
+
+  const hostPageFixtures = Array.from({length: 11}, (_, index) => ({
+    id: index + 1,
+    domain_names: [`routing-${String(index + 1).padStart(2, '0')}.example.test`],
+    forward_scheme: 'http',
+    forward_host: '127.0.0.1',
+    forward_port: 9,
+    enabled: 1,
+  }));
+  await page.route('**/api/nginx/proxy-hosts', route => route.fulfill({json: hostPageFixtures}));
+  await page.reload();
+
+  const previousHostPage = page.getByRole('button', {name: 'Previous Page'});
+  const nextHostPage = page.getByRole('button', {name: 'Next Page'});
+  await expect(page.getByText('Showing 1 to 10 of 11 hosts', {exact: true})).toBeVisible();
+  await expect(previousHostPage).toBeDisabled();
+  await expect(nextHostPage).toBeEnabled();
+  await nextHostPage.click();
+  await expect(page.getByText('Showing 11 to 11 of 11 hosts', {exact: true})).toBeVisible();
+  await expect(previousHostPage).toBeEnabled();
+
+  const hostSearch = page.getByLabel('Search routing hosts');
+  await hostSearch.fill('no-such-routing-domain');
+  await expect(page.getByText('0 hosts', {exact: true})).toBeVisible();
+  await expect(previousHostPage).toBeDisabled();
+  await expect(nextHostPage).toBeDisabled();
+  await expect(page.getByRole('button', {name: '1', exact: true})).toHaveCount(0);
+
+  await hostSearch.clear();
+  await expect(page.getByText('Showing 1 to 10 of 11 hosts', {exact: true})).toBeVisible();
+  await expect(previousHostPage).toBeDisabled();
+  await expect(nextHostPage).toBeEnabled();
+  await nextHostPage.click();
+  await expect(page.getByText('routing-11.example.test', {exact: true})).toBeVisible();
+  await page.unroute('**/api/nginx/proxy-hosts');
 });
 
 test('login controls retain a keyboard-visible focus sequence', async ({ page }) => {
