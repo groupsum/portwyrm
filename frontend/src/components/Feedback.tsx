@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
 type ToastTone = 'success' | 'error' | 'info';
@@ -16,7 +16,10 @@ interface FeedbackApi {
 }
 
 interface ToastItem { id: number; message: string; tone: ToastTone }
-interface PendingConfirm extends ConfirmRequest { resolve: (accepted: boolean) => void }
+interface PendingConfirm extends ConfirmRequest {
+  resolve: (accepted: boolean) => void;
+  trigger: HTMLElement | null;
+}
 
 const FeedbackContext = createContext<FeedbackApi | null>(null);
 
@@ -32,13 +35,31 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const confirm = useCallback((request: ConfirmRequest) => new Promise<boolean>(resolve => {
-    setPending({ ...request, resolve });
+    const focused = document.activeElement;
+    setPending({ ...request, resolve, trigger: focused instanceof HTMLElement ? focused : null });
   }), []);
 
-  const settle = (accepted: boolean) => {
-    pending?.resolve(accepted);
+  const settle = useCallback((accepted: boolean) => {
+    if (!pending) return;
     setPending(null);
-  };
+    if (!accepted && pending.trigger?.isConnected) pending.trigger.focus();
+    pending.resolve(accepted);
+  }, [pending]);
+
+  useEffect(() => {
+    if (!pending) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      // Close this confirmation before any underlying dialog handles Escape.
+      event.stopPropagation();
+      settle(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [pending, settle]);
 
   return <FeedbackContext.Provider value={{ toast, confirm }}>
     {children}
