@@ -81,6 +81,41 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.reload();
   await expect(showRange(1, 8, 10)).toBeVisible();
   await expect(previousPage).toBeDisabled();
+
+  const nameHeader = page.getByRole('columnheader', {name: 'Name', exact: true});
+  const nameSort = nameHeader.getByRole('button', {name: 'Name', exact: true});
+  const firstCertificate = page.getByRole('row').nth(1).getByRole('cell').first();
+  await page.getByLabel('Certificate host assignment').focus();
+  await page.keyboard.press('Tab');
+  await expect(nameSort).toBeFocused();
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+  await expect(firstCertificate).toContainText('Certificate 01');
+
+  await page.keyboard.press('Enter');
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
+  await expect(firstCertificate).toContainText('Certificate 10');
+  await page.keyboard.press('Space');
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+  await expect(firstCertificate).toContainText('Certificate 01');
+
+  for (const label of ['Authority', 'Status', 'Expires']) {
+    const header = page.getByRole('columnheader', {name: label, exact: true});
+    await page.keyboard.press('Tab');
+    await expect(header.getByRole('button', {name: label, exact: true})).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await expect(page.locator('th[aria-sort]')).toHaveCount(1);
+  }
+
+  await nameSort.click();
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
+  await expect(firstCertificate).toContainText('Certificate 01');
+  await nameSort.click();
+  await expect(nameHeader).toHaveAttribute('aria-sort', 'descending');
+  await expect(firstCertificate).toContainText('Certificate 10');
+  await nameSort.click();
+  await expect(firstCertificate).toContainText('Certificate 01');
+
   await nextPage.click();
   await expect(showRange(9, 10, 10)).toBeVisible();
   await expect(nextPage).toBeDisabled();
