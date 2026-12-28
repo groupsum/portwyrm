@@ -80,7 +80,15 @@ export default function AccessTokensView({currentUser, users, onList, onCreate, 
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to create access token'); }
     finally { setBusy(false); }
   };
-  const copySecret = async () => { if (!secret) return; await navigator.clipboard.writeText(secret.token); feedback.toast('Access token copied', 'success'); };
+  const copySecret = async () => {
+    if (!secret) return;
+    try {
+      await navigator.clipboard.writeText(secret.token);
+      feedback.toast('Access token copied', 'success');
+    } catch {
+      feedback.toast('Unable to copy the access token. Select the token above and copy it manually.', 'error');
+    }
+  };
   const rotate = async (token: AccessToken) => {
     setActionTokenId(null);
     const accepted = await feedback.confirm({title: 'Rotate access token?', description: `This immediately revokes “${token.name}”. Apps using it will stop working until you replace the token.`, confirmLabel: 'Rotate token'});
