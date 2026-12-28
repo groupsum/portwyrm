@@ -45,9 +45,9 @@ export default function AuditView({ auditLogs, currentUser, onClearLogs }: Audit
 
   const filteredLogs = useMemo(() => {
     let result = [...auditLogs];
+    const q = searchTerm.trim().toLowerCase();
 
-    if (searchTerm.trim() !== '') {
-      const q = searchTerm.toLowerCase();
+    if (q !== '') {
       result = result.filter(l =>
         l.resource.toLowerCase().includes(q) ||
         l.action.toLowerCase().includes(q) ||

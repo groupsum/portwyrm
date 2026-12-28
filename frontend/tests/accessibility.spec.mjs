@@ -61,6 +61,34 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
     await assertNoAxeViolations(page, route);
   }
 
+  await test.step('Trim audit search without losing active filters', async () => {
+    const auditRows = [
+      {id: 1, actor_name: 'Operator A', resource_label: 'Proxy Host Added', outcome: 'success'},
+      {id: 2, actor_name: 'Operator A', resource_label: 'Proxy  Host Updated', outcome: 'success'},
+      {id: 3, actor_name: 'Operator A', resource_label: 'Proxy Host Failed', outcome: 'failure'},
+      {id: 4, actor_name: 'Operator B', resource_label: 'Proxy Host Removed', outcome: 'success'},
+    ].map(row => ({...row, created_on: '2026-01-01T00:00:00Z', action: 'Updated'}));
+    await page.route('**/api/audit-log', route => route.fulfill({json: auditRows}));
+    await page.goto('/ui/audit');
+    const auditSearch = page.getByRole('textbox', {name: 'Search audit logs'});
+    const auditRecords = page.locator('table tbody tr');
+    await page.getByLabel('Audit actor').selectOption('Operator A');
+    await page.getByLabel('Audit outcome').selectOption('Success');
+    for (const query of ['proxy host', '  pRoXy host  ']) {
+      await auditSearch.fill(query);
+      await expect(auditRecords).toHaveCount(1);
+      await expect(auditRecords.first()).toContainText('Proxy Host Added');
+    }
+    await auditSearch.fill('proxy  host');
+    await expect(auditRecords).toHaveCount(1);
+    await expect(auditRecords.first()).toContainText('Proxy  Host Updated');
+    await auditSearch.fill('  ');
+    await expect(auditRecords).toHaveCount(2);
+    await expect(auditRecords.first()).toContainText('Proxy Host Added');
+    await expect(auditRecords.last()).toContainText('Proxy  Host Updated');
+    await page.unroute('**/api/audit-log');
+  });
+
   await page.goto('/ui/certificates');
   const previousPage = page.getByRole('button', {name: 'Previous Page'});
   const nextPage = page.getByRole('button', {name: 'Next Page'});
