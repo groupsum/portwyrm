@@ -208,6 +208,38 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await expect(nextPage).toBeDisabled();
   await page.unroute('**/api/nginx/certificates');
 
+  await test.step('Track the active identity only while the list is open', async () => {
+    await page.goto('/ui/access-lists');
+    await page.getByRole('button', {name: 'Create Access List'}).click();
+    const identities = page.getByRole('combobox', {name: 'Authorized identities (0)'});
+    const identityChoices = page.getByRole('listbox', {name: 'Authorized identities (0) options'});
+    const firstIdentity = identityChoices.getByRole('option').first();
+    await identities.focus();
+    await expect(firstIdentity).toBeVisible();
+    const activeIdentityId = await firstIdentity.getAttribute('id');
+    expect(activeIdentityId).toBeTruthy();
+    await expect(identities).toHaveAttribute('aria-activedescendant', activeIdentityId);
+
+    await identities.press('Escape');
+    await expect(identities).toHaveAttribute('aria-expanded', 'false');
+    await expect(identities).toBeFocused();
+    await expect(identityChoices).toHaveCount(0);
+    await expect(identities).not.toHaveAttribute('aria-activedescendant');
+
+    await identities.press('ArrowDown');
+    await expect(firstIdentity).toBeVisible();
+    await expect(identities).toHaveAttribute('aria-activedescendant', activeIdentityId);
+
+    await identities.fill('no-such-test-identity');
+    await expect(identityChoices.getByText('No matching identities')).toBeVisible();
+    await expect(identities).not.toHaveAttribute('aria-activedescendant');
+
+    await identities.fill('');
+    await expect(firstIdentity).toBeVisible();
+    await identities.press('Enter');
+    await expect(page.getByRole('combobox', {name: 'Authorized identities (1)'})).toBeFocused();
+  });
+
   await page.goto('/ui/access-tokens');
   await expect(page.getByLabel('Token owner')).toBeVisible();
   await page.getByRole('button', {name: 'Create token'}).click();
