@@ -51,7 +51,10 @@ def test_container_publication_has_only_protected_semver_channels() -> None:
         encoding="utf-8"
     )
 
-    assert 'tags: ["v*"]' in workflow
+    assert "  workflow_dispatch:" in workflow
+    assert "  pull_request:" in workflow
+    assert "  push:" not in workflow
+    assert "startsWith(github.ref, 'refs/tags/v')" in workflow
     assert "branches:" not in workflow
     assert "reusable-ghcr-publish.yml@master" in workflow
 
@@ -62,7 +65,10 @@ def test_pull_requests_cannot_publish_or_sign() -> None:
     )
 
     assert "permissions:\n  contents: read" in workflow
-    assert "if: github.event_name != 'pull_request'" in workflow
+    checks, publish = workflow.split("\n  publish:\n")
+    assert "actions: read" not in checks
+    assert "actions: read" in publish
+    assert "if: github.event_name == 'workflow_dispatch' &&" in publish
 
 
 def test_container_build_forwards_reproducible_oci_metadata() -> None:

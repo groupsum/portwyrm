@@ -2,6 +2,13 @@
 
 Portwyrm publishes one canonical OCI repository: ghcr.io/groupsum/portwyrm. The image digest is the release identity. Tags are navigation aliases, never the security or deployment identity.
 
+## Dispatching a release
+
+After creating a protected release tag containing this workflow, run
+`gh workflow run container.yml --ref <release-tag>` using that tag as the ref.
+Pushing a tag does not publish an image. Branch dispatches run the checks only.
+The shared publisher validates the version before uploading an image.
+
 ## Naming and tags
 
 - A publication is allowed only from a protected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE Git tag.
