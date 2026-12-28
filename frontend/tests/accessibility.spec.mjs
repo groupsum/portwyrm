@@ -161,48 +161,50 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await expect(page.getByTitle(/Reachability: Offline/)).toBeVisible();
   await assertNoAxeViolations(page, 'host health states');
 
-  const auditApi = '**/api/audit-log';
-  const auditRows = [
-    {id: 1, actor_name: 'Operator A', resource_label: 'Proxy one', outcome: 'success'},
-    {id: 2, actor_name: 'Operator A', resource_label: 'Proxy two', outcome: 'failure'},
-    {id: 3, actor_name: 'Operator B', resource_label: 'Proxy three', outcome: 'success'},
-    {id: 4, actor_name: 'Operator A', resource_label: 'Certificate one', outcome: 'success'},
-  ].map(row => ({...row, created_on: '2026-01-01T00:00:00Z', action: 'Updated'}));
-  await page.route(auditApi, route => route.fulfill({json: auditRows}));
-  await page.goto('/ui/audit');
-  const auditSearch = page.getByRole('textbox', {name: 'Search audit logs'});
-  const auditActor = page.getByLabel('Audit actor');
-  const auditOutcome = page.getByLabel('Audit outcome');
-  const resetAudit = page.getByRole('button', {name: 'Reset filters', exact: true});
-  const auditRecords = page.locator('table tbody tr');
-  await expect(auditRecords).toHaveCount(4);
-  await expect(resetAudit).toHaveCount(0);
+  await test.step('Reset audit filters with the keyboard', async () => {
+    const auditApi = '**/api/audit-log';
+    const auditRows = [
+      {id: 1, actor_name: 'Operator A', resource_label: 'Proxy one', outcome: 'success'},
+      {id: 2, actor_name: 'Operator A', resource_label: 'Proxy two', outcome: 'failure'},
+      {id: 3, actor_name: 'Operator B', resource_label: 'Proxy three', outcome: 'success'},
+      {id: 4, actor_name: 'Operator A', resource_label: 'Certificate one', outcome: 'success'},
+    ].map(row => ({...row, created_on: '2026-01-01T00:00:00Z', action: 'Updated'}));
+    await page.route(auditApi, route => route.fulfill({json: auditRows}));
+    await page.goto('/ui/audit');
+    const auditSearch = page.getByRole('textbox', {name: 'Search audit logs'});
+    const auditActor = page.getByLabel('Audit actor');
+    const auditOutcome = page.getByLabel('Audit outcome');
+    const resetAudit = page.getByRole('button', {name: 'Reset filters', exact: true});
+    const auditRecords = page.locator('table tbody tr');
+    await expect(auditRecords).toHaveCount(4);
+    await expect(resetAudit).toHaveCount(0);
 
-  await auditSearch.fill('Proxy');
-  await auditActor.selectOption('Operator A');
-  await auditOutcome.selectOption('Success');
-  await expect(auditRecords).toHaveCount(1);
-  await expect(auditRecords.first()).toContainText('Proxy one');
+    await auditSearch.fill('Proxy');
+    await auditActor.selectOption('Operator A');
+    await auditOutcome.selectOption('Success');
+    await expect(auditRecords).toHaveCount(1);
+    await expect(auditRecords.first()).toContainText('Proxy one');
 
-  const auditWrites = [];
-  const recordAuditWrite = request => {
-    if (!['GET', 'HEAD'].includes(request.method())) {
-      auditWrites.push(request.method());
-    }
-  };
-  page.on('request', recordAuditWrite);
-  await auditOutcome.focus();
-  await page.keyboard.press('Tab');
-  await expect(resetAudit).toBeFocused({timeout: 2500});
-  await page.keyboard.press('Enter');
-  await expect(auditSearch).toBeFocused();
-  await expect(auditSearch).toHaveValue('');
-  await expect(auditActor).toHaveValue('all');
-  await expect(auditOutcome).toHaveValue('all');
-  await expect(auditRecords).toHaveCount(4);
-  await expect(resetAudit).toHaveCount(0);
-  expect(auditWrites).toEqual([]);
-  page.off('request', recordAuditWrite);
+    const auditWrites = [];
+    const recordAuditWrite = request => {
+      if (!['GET', 'HEAD'].includes(request.method())) {
+        auditWrites.push(request.method());
+      }
+    };
+    page.on('request', recordAuditWrite);
+    await auditOutcome.focus();
+    await page.keyboard.press('Tab');
+    await expect(resetAudit).toBeFocused({timeout: 2500});
+    await page.keyboard.press('Enter');
+    await expect(auditSearch).toBeFocused();
+    await expect(auditSearch).toHaveValue('');
+    await expect(auditActor).toHaveValue('all');
+    await expect(auditOutcome).toHaveValue('all');
+    await expect(auditRecords).toHaveCount(4);
+    await expect(resetAudit).toHaveCount(0);
+    expect(auditWrites).toEqual([]);
+    page.off('request', recordAuditWrite);
+  });
 });
 
 test('login controls retain a keyboard-visible focus sequence', async ({ page }) => {
