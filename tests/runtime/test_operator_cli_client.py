@@ -5,7 +5,7 @@ import urllib.request
 
 import pytest
 
-from portwyrm.cli.client import request
+from portwyrm.cli.client import request, resource_path
 from portwyrm.cli.commands import remote
 from portwyrm.cli.parser import build_parser
 
@@ -72,3 +72,19 @@ def test_npm_import_sends_preview_and_replace_flags(
             {"source": {}},
         )
     ]
+
+
+@pytest.mark.parametrize(
+    ("collection", "expected"),
+    [
+        ("users", "/api/users"),
+        ("settings", "/api/settings"),
+        ("proxy-hosts", "/api/nginx/proxy-hosts"),
+        ("certificates", "/api/nginx/certificates"),
+    ],
+)
+@pytest.mark.parametrize(("resource_id", "suffix"), [(None, ""), ("42", "/42")])
+def test_resource_path_uses_collection_specific_prefix(
+    collection: str, expected: str, resource_id: str | None, suffix: str
+) -> None:
+    assert resource_path(collection, resource_id) == expected + suffix
