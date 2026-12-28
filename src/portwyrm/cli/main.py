@@ -21,7 +21,7 @@ def run(args: argparse.Namespace) -> Any:
 
 def main(argv: list[str] | None = None) -> None:
     arguments = list(sys.argv[1:] if argv is None else argv)
-    if arguments and arguments[0].startswith("-"):
+    if arguments and arguments[0].startswith("-") and arguments[0] not in {"-h", "--help"}:
         arguments.insert(0, "serve")
     try:
         result = run(build_parser().parse_args(arguments))
