@@ -1,13 +1,40 @@
 from __future__ import annotations
 
 import io
+import json
 import urllib.request
+from pathlib import Path
 
 import pytest
 
-from portwyrm.cli.client import request, resource_path
+from portwyrm.cli.client import document, request, resource_path
 from portwyrm.cli.commands import remote
 from portwyrm.cli.parser import build_parser
+
+
+def test_document_reads_the_same_object_inline_and_from_a_file(tmp_path: Path) -> None:
+    source = '{"name": "café", "options": {"enabled": true}}'
+    path = tmp_path / "payload.json"
+    path.write_text(source, encoding="utf-8")
+
+    expected = {"name": "café", "options": {"enabled": True}}
+    assert document(source) == expected
+    assert document(str(path)) == expected
+
+
+def test_document_defaults_to_an_empty_object() -> None:
+    assert document(None) == {}
+
+
+def test_document_reports_malformed_json() -> None:
+    with pytest.raises(json.JSONDecodeError):
+        document('{"name":')
+
+
+@pytest.mark.parametrize("source", ["[]", '"name"', "42", "true", "null"])
+def test_document_rejects_non_objects(source: str) -> None:
+    with pytest.raises(ValueError, match="JSON document must be an object"):
+        document(source)
 
 
 @pytest.mark.parametrize(
