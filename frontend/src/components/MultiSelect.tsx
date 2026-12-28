@@ -38,6 +38,9 @@ export default function MultiSelect({
       || option.description?.toLowerCase().includes(normalized));
   }, [options, query]);
 
+  const showOptions = open && !disabled;
+  const activeOption = showOptions ? filtered[activeIndex] : undefined;
+
   useEffect(() => setActiveIndex(0), [query, open]);
 
   const toggle = (value: string) => {
@@ -53,8 +56,8 @@ export default function MultiSelect({
       setActiveIndex(current => Math.min(current + 1, filtered.length - 1));
     } else if (event.key === 'ArrowUp' && filtered.length) {
       event.preventDefault(); setActiveIndex(current => Math.max(current - 1, 0));
-    } else if (event.key === 'Enter' && open && filtered.length) {
-      event.preventDefault(); toggle(filtered[activeIndex].value);
+    } else if (event.key === 'Enter' && activeOption) {
+      event.preventDefault(); toggle(activeOption.value);
     } else if (event.key === 'Backspace' && !query && values.length) {
       onChange(values.slice(0, -1));
     } else if (event.key === 'Escape') {
@@ -90,9 +93,9 @@ export default function MultiSelect({
           type="text"
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={open}
+          aria-expanded={showOptions}
           aria-controls={`${id}-options`}
-          aria-activedescendant={filtered[activeIndex] ? `${id}-option-${filtered[activeIndex].value}` : undefined}
+          aria-activedescendant={activeOption ? `${id}-option-${activeOption.value}` : undefined}
           disabled={disabled}
           value={query}
           onChange={event => { setQuery(event.target.value); setOpen(true); }}
@@ -102,7 +105,7 @@ export default function MultiSelect({
           className="min-w-32 flex-1 bg-transparent p-1 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none disabled:opacity-50 dark:text-zinc-100"
         />
       </div>
-      {open && !disabled && (
+      {showOptions && (
         <div id={`${id}-options`} role="listbox" aria-label={`${label} options`} aria-multiselectable="true" className="scrollbar-portwyrm absolute z-30 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
           {filtered.length ? filtered.map((option, index) => {
             const selected = values.includes(option.value);

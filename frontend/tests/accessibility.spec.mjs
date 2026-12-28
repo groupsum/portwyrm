@@ -61,6 +61,63 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
     await assertNoAxeViolations(page, route);
   }
 
+  await test.step('Trim audit search without losing active filters', async () => {
+    const auditRows = [
+      {id: 1, actor_name: 'Operator A', resource_label: 'Proxy Host Added', outcome: 'success'},
+      {id: 2, actor_name: 'Operator A', resource_label: 'Proxy  Host Updated', outcome: 'success'},
+      {id: 3, actor_name: 'Operator A', resource_label: 'Proxy Host Failed', outcome: 'failure'},
+      {id: 4, actor_name: 'Operator B', resource_label: 'Proxy Host Removed', outcome: 'success'},
+    ].map(row => ({...row, created_on: '2026-01-01T00:00:00Z', action: 'Updated'}));
+    await page.route('**/api/audit-log', route => route.fulfill({json: auditRows}));
+    await page.goto('/ui/audit');
+    const auditSearch = page.getByRole('textbox', {name: 'Search audit logs'});
+    const auditRecords = page.locator('table tbody tr');
+    await page.getByLabel('Audit actor').selectOption('Operator A');
+    await page.getByLabel('Audit outcome').selectOption('Success');
+    for (const query of ['proxy host', '  pRoXy host  ']) {
+      await auditSearch.fill(query);
+      await expect(auditRecords).toHaveCount(1);
+      await expect(auditRecords.first()).toContainText('Proxy Host Added');
+    }
+    await auditSearch.fill('proxy  host');
+    await expect(auditRecords).toHaveCount(1);
+    await expect(auditRecords.first()).toContainText('Proxy  Host Updated');
+    await auditSearch.fill('  ');
+    await expect(auditRecords).toHaveCount(2);
+    await expect(auditRecords.first()).toContainText('Proxy Host Added');
+    await expect(auditRecords.last()).toContainText('Proxy  Host Updated');
+    await page.unroute('**/api/audit-log');
+  });
+
+  await page.route('**/api/users', route => route.fulfill({json: [
+    {id: 21, nickname: 'night.shift', name: 'Riley Chen'},
+    {id: 22, nickname: 'weekend.shift', name: 'Dana Park'},
+    {id: 23, nickname: 'policy.steward', name: 'Sam Taylor'},
+  ]}));
+  await page.route('**/api/nginx/access-lists', route => route.fulfill({json: [
+    {
+      id: 31,
+      name: 'Relay operators',
+      owner_user_id: 23,
+      identity_ids: [99, 21],
+      clients: [{directive: 'allow', address: '192.0.2.0/24'}],
+    },
+    {id: 32, name: 'Backup operators', identity_ids: [22]},
+  ]}));
+  await page.goto('/ui/access-lists');
+  const accessListSearch = page.getByPlaceholder('Search access list names, rules, assigned usernames...');
+  const relayList = page.getByRole('heading', {name: 'Relay operators'});
+  const backupList = page.getByRole('heading', {name: 'Backup operators'});
+  await expect(relayList).toBeVisible();
+  await expect(backupList).toBeVisible();
+  for (const query of ['NIGHT.SHIFT', 'riley chen', 'POLICY.STEWARD', 'relay operators', '192.0.2.0/24']) {
+    await accessListSearch.fill(query);
+    await expect(relayList, `access list matching "${query}"`).toBeVisible();
+    await expect(backupList).toHaveCount(0);
+  }
+  await page.unroute('**/api/users');
+  await page.unroute('**/api/nginx/access-lists');
+
   await page.goto('/ui/certificates');
   const previousPage = page.getByRole('button', {name: 'Previous Page'});
   const nextPage = page.getByRole('button', {name: 'Next Page'});
@@ -151,6 +208,38 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await expect(nextPage).toBeDisabled();
   await page.unroute('**/api/nginx/certificates');
 
+  await test.step('Track the active identity only while the list is open', async () => {
+    await page.goto('/ui/access-lists');
+    await page.getByRole('button', {name: 'Create Access List'}).click();
+    const identities = page.getByRole('combobox', {name: 'Authorized identities (0)'});
+    const identityChoices = page.getByRole('listbox', {name: 'Authorized identities (0) options'});
+    const firstIdentity = identityChoices.getByRole('option').first();
+    await identities.focus();
+    await expect(firstIdentity).toBeVisible();
+    const activeIdentityId = await firstIdentity.getAttribute('id');
+    expect(activeIdentityId).toBeTruthy();
+    await expect(identities).toHaveAttribute('aria-activedescendant', activeIdentityId);
+
+    await identities.press('Escape');
+    await expect(identities).toHaveAttribute('aria-expanded', 'false');
+    await expect(identities).toBeFocused();
+    await expect(identityChoices).toHaveCount(0);
+    await expect(identities).not.toHaveAttribute('aria-activedescendant');
+
+    await identities.press('ArrowDown');
+    await expect(firstIdentity).toBeVisible();
+    await expect(identities).toHaveAttribute('aria-activedescendant', activeIdentityId);
+
+    await identities.fill('no-such-test-identity');
+    await expect(identityChoices.getByText('No matching identities')).toBeVisible();
+    await expect(identities).not.toHaveAttribute('aria-activedescendant');
+
+    await identities.fill('');
+    await expect(firstIdentity).toBeVisible();
+    await identities.press('Enter');
+    await expect(page.getByRole('combobox', {name: 'Authorized identities (1)'})).toBeFocused();
+  });
+
   await page.goto('/ui/access-tokens');
   await expect(page.getByLabel('Token owner')).toBeVisible();
   await page.getByRole('button', {name: 'Create token'}).click();
@@ -161,9 +250,28 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.getByRole('button', {name: 'Actions for Browser lifecycle token'}).click();
   await page.getByRole('button', {name: 'Extend expiry 90 days'}).click();
   await expect(page.getByText('Token expiry extended by 90 days')).toBeVisible();
+
+  const tokenActions = page.getByRole('button', {name: 'Actions for Browser lifecycle token'});
+  await tokenActions.click();
+  await page.getByRole('button', {name: 'Rotate token'}).click();
+  const rotateConfirmation = page.getByRole('alertdialog', {name: 'Rotate access token?'});
+  await expect(rotateConfirmation.getByRole('button', {name: 'Rotate token'})).toBeFocused();
+  const rotationRequests = [];
+  const recordRotation = request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/rotate')) {
+      rotationRequests.push(request.method());
+    }
+  };
+  page.on('request', recordRotation);
+  await page.keyboard.press('Escape');
+  await expect(rotateConfirmation).toHaveCount(0);
+  await expect(tokenActions).toBeFocused();
+  expect(rotationRequests).toEqual([]);
   await page.getByRole('button', {name: 'Actions for Browser lifecycle token'}).click();
   await page.getByRole('button', {name: 'Rotate token'}).click();
   await page.getByRole('button', {name: 'Rotate token'}).last().click();
+  await expect.poll(() => rotationRequests.length).toBe(1);
+  page.off('request', recordRotation);
   await expect(page.getByRole('region', {name: 'New access token'})).toBeVisible();
   await page.getByRole('button', {name: 'Dismiss token value'}).click();
   const activeTokenRow = page.getByRole('row').filter({hasText: /Browser lifecycle token.*Active/});
@@ -171,6 +279,89 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.getByRole('button', {name: 'Revoke token'}).click();
   await page.getByRole('button', {name: 'Revoke token'}).last().click();
   await expect(page.getByText('Access token revoked')).toBeVisible();
+
+  const dummyToken = 'portwyrm-clipboard-test-token';
+  await page.route('**/api/v2/tokens', route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    return route.fulfill({json: {
+      id: 999,
+      name: 'Clipboard test token',
+      scopes: ['proxy_hosts:read'],
+      token: dummyToken,
+    }});
+  });
+  await page.getByRole('button', {name: 'Create token'}).click();
+  await page.getByLabel('Token name').fill('Clipboard test token');
+  await page.getByRole('button', {name: 'Create token'}).click();
+
+  const reveal = page.getByRole('region', {name: 'New access token'});
+  const copy = reveal.getByRole('button', {name: 'Copy', exact: true});
+  const success = page.getByText('Access token copied', {exact: true});
+  const manualCopy = page.getByText('Unable to copy the access token. Select the token above and copy it manually.');
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  for (const clipboard of ['missing', 'denied']) {
+    await test.step(`copy with clipboard ${clipboard}`, async () => {
+      await page.evaluate(mode => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: mode === 'missing' ? undefined : {
+            writeText: text => Promise.reject(new Error(`Denied: ${text}`)),
+          },
+        });
+      }, clipboard);
+
+      await copy.click();
+      await expect.soft(manualCopy).toHaveCount(1, {timeout: 1500});
+      await expect(success).toHaveCount(0);
+      await expect(reveal.getByText(dummyToken, {exact: true})).toBeVisible();
+      if (await manualCopy.count()) {
+        await page.getByRole('status').filter({has: manualCopy}).getByRole('button', {name: 'Dismiss notification'}).click();
+      }
+    });
+  }
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {writeText: text => new Promise(resolve => {
+        window.clipboardWrite = {text, resolve};
+      })},
+    });
+  });
+  await copy.click();
+  await expect.poll(() => page.evaluate(() => window.clipboardWrite?.text)).toBe(dummyToken);
+  await expect(success).toHaveCount(0);
+  await page.evaluate(() => {
+    window.clipboardWrite.resolve();
+    delete window.clipboardWrite;
+    delete navigator.clipboard;
+  });
+  await expect(success).toBeVisible();
+  expect(pageErrors).toEqual([]);
+  await reveal.getByRole('button', {name: 'Dismiss token value'}).click();
+  await page.unroute('**/api/v2/tokens');
+
+  await page.goto('/ui/hosts');
+  await page.getByRole('button', {name: 'New Host'}).click();
+  const hostName = page.getByPlaceholder('app.example.com, api.example.com');
+  await hostName.fill('unsaved.example.test');
+  const cancelHostEditor = page.getByRole('button', {name: 'Cancel', exact: true});
+  await cancelHostEditor.focus();
+  await cancelHostEditor.press('Enter');
+  const discardChanges = page.getByRole('alertdialog', {name: 'Discard unsaved changes?'});
+  const discardButton = discardChanges.getByRole('button', {name: 'Discard changes'});
+  await expect(discardButton).toBeFocused();
+
+  await discardButton.press('Escape');
+  await expect(discardChanges).toHaveCount(0);
+  await expect(cancelHostEditor).toBeFocused();
+  await expect(hostName).toHaveValue('unsaved.example.test');
+
+  await cancelHostEditor.press('Enter');
+  await discardButton.click();
+  await expect(hostName).toHaveCount(0);
 
   const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'portwyrm_csrf');
   expect(csrf).toBeTruthy();
@@ -230,6 +421,51 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await nextHostPage.click();
   await expect(page.getByText('routing-11.example.test', {exact: true})).toBeVisible();
   await page.unroute('**/api/nginx/proxy-hosts');
+
+  await test.step('Reset audit filters with the keyboard', async () => {
+    const auditApi = '**/api/audit-log';
+    const auditRows = [
+      {id: 1, actor_name: 'Operator A', resource_label: 'Proxy one', outcome: 'success'},
+      {id: 2, actor_name: 'Operator A', resource_label: 'Proxy two', outcome: 'failure'},
+      {id: 3, actor_name: 'Operator B', resource_label: 'Proxy three', outcome: 'success'},
+      {id: 4, actor_name: 'Operator A', resource_label: 'Certificate one', outcome: 'success'},
+    ].map(row => ({...row, created_on: '2026-01-01T00:00:00Z', action: 'Updated'}));
+    await page.route(auditApi, route => route.fulfill({json: auditRows}));
+    await page.goto('/ui/audit');
+    const auditSearch = page.getByRole('textbox', {name: 'Search audit logs'});
+    const auditActor = page.getByLabel('Audit actor');
+    const auditOutcome = page.getByLabel('Audit outcome');
+    const resetAudit = page.getByRole('button', {name: 'Reset filters', exact: true});
+    const auditRecords = page.locator('table tbody tr');
+    await expect(auditRecords).toHaveCount(4);
+    await expect(resetAudit).toHaveCount(0);
+
+    await auditSearch.fill('Proxy');
+    await auditActor.selectOption('Operator A');
+    await auditOutcome.selectOption('Success');
+    await expect(auditRecords).toHaveCount(1);
+    await expect(auditRecords.first()).toContainText('Proxy one');
+
+    const auditWrites = [];
+    const recordAuditWrite = request => {
+      if (!['GET', 'HEAD'].includes(request.method())) {
+        auditWrites.push(request.method());
+      }
+    };
+    page.on('request', recordAuditWrite);
+    await auditOutcome.focus();
+    await page.keyboard.press('Tab');
+    await expect(resetAudit).toBeFocused({timeout: 2500});
+    await page.keyboard.press('Enter');
+    await expect(auditSearch).toBeFocused();
+    await expect(auditSearch).toHaveValue('');
+    await expect(auditActor).toHaveValue('all');
+    await expect(auditOutcome).toHaveValue('all');
+    await expect(auditRecords).toHaveCount(4);
+    await expect(resetAudit).toHaveCount(0);
+    expect(auditWrites).toEqual([]);
+    page.off('request', recordAuditWrite);
+  });
 });
 
 test('login controls retain a keyboard-visible focus sequence', async ({ page }) => {
