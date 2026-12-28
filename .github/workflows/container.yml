@@ -2,8 +2,7 @@ name: Container
 
 on:
   pull_request:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,6 +16,8 @@ concurrency:
 
 jobs:
   databases:
+    outputs:
+      created: ${{ steps.source.outputs.created }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -31,6 +32,10 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Read the release commit timestamp
+        id: source
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "created=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@v10.0.0
         with:
           enable-cache: true
@@ -86,10 +91,11 @@ jobs:
           sarif_file: trivy-results.sarif
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
     needs: [databases, protocols, vulnerability-scan]
     permissions:
       contents: read
+      actions: read
       packages: write
       id-token: write
       attestations: write
@@ -105,4 +111,4 @@ jobs:
         OCI_REVISION=${{ github.sha }}
         OCI_VERSION=${{ github.ref_name }}
         OCI_SOURCE=https://github.com/${{ github.repository }}
-        OCI_CREATED=${{ github.event.head_commit.timestamp || '' }}
+        OCI_CREATED=${{ needs.databases.outputs.created }}
