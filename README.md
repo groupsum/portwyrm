@@ -95,6 +95,8 @@ uv run portwyrm create proxy-hosts --token "$PORTWYRM_TOKEN" --data proxy-host.j
 
 `serve`, `status`, `schema`, `setup`, `login`, `list`, `get`, `create`, `update`, `delete`,
 `export`, `import`, `npm-preflight`, and `npm-import` are available without Node.js or npm.
+Use `uv run portwyrm --help` to list them and `uv run portwyrm serve --help` for
+server options.
 
 The UI is packaged as standards-based browser assets. Node.js and npm are not required to
 build, install, deploy, or operate Portwyrm.
