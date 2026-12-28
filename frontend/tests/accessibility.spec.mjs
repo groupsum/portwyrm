@@ -137,6 +137,69 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.getByRole('button', {name: 'Revoke token'}).last().click();
   await expect(page.getByText('Access token revoked')).toBeVisible();
 
+  const dummyToken = 'portwyrm-clipboard-test-token';
+  await page.route('**/api/v2/tokens', route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    return route.fulfill({json: {
+      id: 999,
+      name: 'Clipboard test token',
+      scopes: ['proxy_hosts:read'],
+      token: dummyToken,
+    }});
+  });
+  await page.getByRole('button', {name: 'Create token'}).click();
+  await page.getByLabel('Token name').fill('Clipboard test token');
+  await page.getByRole('button', {name: 'Create token'}).click();
+
+  const reveal = page.getByRole('region', {name: 'New access token'});
+  const copy = reveal.getByRole('button', {name: 'Copy', exact: true});
+  const success = page.getByText('Access token copied', {exact: true});
+  const manualCopy = page.getByText('Unable to copy the access token. Select the token above and copy it manually.');
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  for (const clipboard of ['missing', 'denied']) {
+    await test.step(`copy with clipboard ${clipboard}`, async () => {
+      await page.evaluate(mode => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: mode === 'missing' ? undefined : {
+            writeText: text => Promise.reject(new Error(`Denied: ${text}`)),
+          },
+        });
+      }, clipboard);
+
+      await copy.click();
+      await expect.soft(manualCopy).toHaveCount(1, {timeout: 1500});
+      await expect(success).toHaveCount(0);
+      await expect(reveal.getByText(dummyToken, {exact: true})).toBeVisible();
+      if (await manualCopy.count()) {
+        await page.getByRole('status').filter({has: manualCopy}).getByRole('button', {name: 'Dismiss notification'}).click();
+      }
+    });
+  }
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {writeText: text => new Promise(resolve => {
+        window.clipboardWrite = {text, resolve};
+      })},
+    });
+  });
+  await copy.click();
+  await expect.poll(() => page.evaluate(() => window.clipboardWrite?.text)).toBe(dummyToken);
+  await expect(success).toHaveCount(0);
+  await page.evaluate(() => {
+    window.clipboardWrite.resolve();
+    delete window.clipboardWrite;
+    delete navigator.clipboard;
+  });
+  await expect(success).toBeVisible();
+  expect(pageErrors).toEqual([]);
+  await reveal.getByRole('button', {name: 'Dismiss token value'}).click();
+  await page.unroute('**/api/v2/tokens');
+
   const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'portwyrm_csrf');
   expect(csrf).toBeTruthy();
   const created = await page.request.post('/api/nginx/proxy-hosts', {
