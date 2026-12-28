@@ -169,8 +169,8 @@ export default function HostsView({
     }
 
     // Search query
-    if (searchTerm.trim() !== '') {
-      const q = searchTerm.toLowerCase();
+    const q = searchTerm.trim().toLowerCase();
+    if (q !== '') {
       result = result.filter(h =>
         h.source.toLowerCase().includes(q) ||
         h.destination.toLowerCase().includes(q) ||

@@ -380,6 +380,17 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await page.goto('/ui/hosts');
   await page.reload();
   await expect(page.getByText('health-ui.example.test')).toBeVisible();
+  const hostSearch = page.getByLabel('Search routing hosts');
+  const healthHost = page.getByRole('link', {name: 'health-ui.example.test', exact: true});
+  for (const query of ['health-ui.example.test', '  HEALTH-UI.EXAMPLE.TEST  ']) {
+    await hostSearch.fill(query);
+    await expect(healthHost, `host found for ${JSON.stringify(query)}`).toBeVisible();
+  }
+  await hostSearch.fill('not-a-routing-domain.example.test');
+  await expect(healthHost).toHaveCount(0);
+  await hostSearch.fill('   ');
+  await expect(healthHost).toBeVisible();
+  await hostSearch.clear();
   await expect(page.getByText('Enabled', {exact: true})).toBeVisible();
   await expect(page.getByTitle(/Reachability: Not checked/)).toBeVisible();
   await page.getByRole('button', {name: 'Actions for health-ui.example.test'}).click();
