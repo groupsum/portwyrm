@@ -13,7 +13,7 @@
     ".ssot/registry.json"
   ],
   "facts": [
-    "The CLI, API, no-build UIX, SQLite control plane, and Nginx reconciliation path are composed and runnable.",
+    "The CLI, API, precompiled UIX, SQLite control plane, and Nginx reconciliation path are composed and runnable.",
     "HTTP and HTTPS proxy hosts, WebSockets, asset caching, redirects, dead hosts, TCP and UDP streams, forced HTTPS, and HSTS have runtime implementations.",
     "Durable password lifecycle, permission-aware UI behavior, certificate issuance and renewal adapters, and complete MFA flows are implemented; external release gates remain pending.",
     "NPM 2.15.1 parity includes MySQL/MariaDB even though it was not named in the initial persistence list.",
@@ -262,8 +262,8 @@
       "reconsideration_gate": "A superseding data-plane ADR with native WebTransport support, security analysis, and an independent product outcome."
     },
     {
-      "item": "Require Node.js or npm to install, build, or operate Portwyrm",
-      "reason": "This contradicts the product's portability objective and no-build UIX contract."
+      "item": "Require Node.js or npm to install distributions, deploy, or operate Portwyrm",
+      "reason": "CI and release builders compile the UI from locked source. Operators receive packaged assets and need no frontend toolchain."
     },
     {
       "item": "Copy NPM branding or trade dress",

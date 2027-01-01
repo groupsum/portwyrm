@@ -1,4 +1,4 @@
-"""Packaged no-build operator experience."""
+"""Precompiled operator experience."""
 
 from .mount import mount_uix
 

@@ -18,7 +18,9 @@ conformance remain fail-closed release gates; implementation does not imply a pu
 ## Development
 
 ```shell
-uv sync --dev
+uv sync --dev --locked
+npm --prefix frontend ci
+npm --prefix frontend run build
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -50,7 +52,7 @@ SQLite database and test data under `.a11y-runtime`.
 
 ### Local control plane
 
-Start the server, then open `http://localhost:81/ui/`:
+From a checkout, build the UI first as described under Development. Start the server, then open `http://localhost:81/ui/`:
 
 ```shell
 uv run portwyrm --host 127.0.0.1 --port 81
@@ -98,8 +100,13 @@ uv run portwyrm create proxy-hosts --token "$PORTWYRM_TOKEN" --data proxy-host.j
 Use `uv run portwyrm --help` to list them and `uv run portwyrm serve --help` for
 server options.
 
-The UI is packaged as standards-based browser assets. Node.js and npm are not required to
-build, install, deploy, or operate Portwyrm.
+The wheel and source distribution include the compiled UI. Installing either
+distribution and running the service require no Node.js or npm. Docker builds
+use a separate Node.js stage, so the host and runtime image need neither tool.
+
+From a Git checkout, build the frontend with Node.js 22 as shown above before
+running the UI, the full test suite or `uv build`. Rebuild after changing the
+frontend. See [UI distribution checks](docs/testing/ui-distribution.md).
 
 ## Preview an Nginx Proxy Manager migration
 
@@ -156,7 +163,7 @@ uv run portwyrm npm-import --data npm-tables.json --apply
 
 - mTLS and HTTP/3 termination remain out of the frozen NPM-compatible `1.0.0` scope.
 - WebTransport termination is not provided by Nginx. The optional QUIC gateway performs opaque hostname routing and leaves TLS/QUIC/WebTransport termination to the backend.
-- Portwyrm never requires Node.js or npm to install, build, deploy, or operate.
+- Installing a distribution, deploying and running Portwyrm require no Node.js or npm.
 
 Licensed under Apache-2.0.
 

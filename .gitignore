@@ -21,3 +21,4 @@ frontend/test-results/
 .DS_Store
 .ssot/reports/
 
+src/portwyrm/uix/static/

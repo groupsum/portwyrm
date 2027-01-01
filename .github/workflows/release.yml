@@ -56,8 +56,25 @@ jobs:
             printf 'publish=%s\n' "$publish"
           } >> "$GITHUB_OUTPUT"
 
-  verify:
+  frontend:
     needs: source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      # A pre-migration recovery tag already contains its original UI.
+      - if: inputs.release_tag == '' || hashFiles('src/portwyrm/uix/static/index.html') == ''
+        uses: ./.github/actions/build-ui
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: compiled-ui
+          path: src/portwyrm/uix/static/
+          if-no-files-found: error
+
+  verify:
+    needs: [source, frontend]
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -70,6 +87,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: compiled-ui
+          path: src/portwyrm/uix/static
       - run: uv sync --dev --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -85,12 +106,19 @@ jobs:
       - uses: astral-sh/setup-uv@v10.0.0
         with:
           python-version: "3.12"
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: compiled-ui
+          path: src/portwyrm/uix/static
       - run: uv build
       - name: Verify the wheel with dependencies from public PyPI
         run: |
           uv venv --seed "$RUNNER_TEMP/portwyrm-wheel"
           python="$RUNNER_TEMP/portwyrm-wheel/bin/python"
           "$python" -m pip --isolated install --index-url https://pypi.org/simple dist/*.whl
+          if [[ -f scripts/check_ui_distribution.py ]]; then
+            "$python" -I scripts/check_ui_distribution.py dist --installed
+          fi
           cd "$RUNNER_TEMP"
           "$python" -m pip check
           "$python" -c 'from portwyrm.api.app import create_app; from portwyrm.runtime import quic_router'
