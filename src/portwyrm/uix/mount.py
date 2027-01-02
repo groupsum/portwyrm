@@ -1,4 +1,4 @@
-"""No-build control-plane UI mounting helpers."""
+"""Packaged control-plane UI mounting helpers."""
 
 from importlib.resources import files
 

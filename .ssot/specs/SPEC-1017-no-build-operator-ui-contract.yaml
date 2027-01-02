@@ -8,7 +8,7 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "The production Portwyrm operator UI SHALL be built from the maintained React component source and committed as compiled Python-package and OCI assets. Node.js tooling MAY be used only to regenerate checked-in frontend assets; Python package installation, container startup, and self-hosted operation SHALL NOT require Node.js or npm. The UI SHALL use authenticated Portwyrm APIs only and SHALL NOT ship mock stores, seeded demo identities, simulated reconciliation state, AI Studio metadata, or plaintext credentials. It SHALL provide setup, authentication and MFA challenge completion, overview, unified hosts and certificates, access lists, users and permissions, audit, settings, account security, and persistent system health. Relationship controls SHALL present human-readable resource names rather than requiring operators to copy or paste resource IDs."
+summary: "CI and release builders SHALL compile the maintained React source with locked npm dependencies. Generated assets SHALL stay out of Git. Wheels and source distributions SHALL contain the compiled UI. The OCI runtime SHALL install a verified wheel. Distribution installation, deployment and operation SHALL NOT require Node.js or npm. The UI SHALL use authenticated Portwyrm APIs only and SHALL NOT ship mock stores, seeded demo identities, simulated reconciliation state, AI Studio metadata, or plaintext credentials. It SHALL provide setup, authentication and MFA challenge completion, overview, unified hosts and certificates, access lists, users and permissions, audit, settings, account security, and persistent system health. Relationship controls SHALL present human-readable resource names rather than requiring operators to copy or paste resource IDs."
 supersedes: []
 superseded_by: []
 status_notes:
@@ -17,12 +17,16 @@ status_notes:
     note: "Accepted for the Portwyrm p100 boundary."
     status: "accepted"
   -
-    status: "accepted"
-    note: "Updated to the source-integrated React UI with checked-in runtime assets and no npm deployment dependency."
     at: "2026-07-15T09:38:23Z"
+    note: "Updated to the source-integrated React UI with checked-in runtime assets and no npm deployment dependency."
+    status: "accepted"
+  -
+    at: "2027-01-01T11:42:59Z"
+    note: "Compile release assets from source and verify packaged output."
+    status: "accepted"
 references: []
 body: |-
-  The production Portwyrm operator UI SHALL be built from the maintained React component source and committed as compiled Python-package and OCI assets. Node.js tooling MAY be used only to regenerate checked-in frontend assets; Python package installation, container startup, and self-hosted operation SHALL NOT require Node.js or npm. The UI SHALL use authenticated Portwyrm APIs only and SHALL NOT ship mock stores, seeded demo identities, simulated reconciliation state, AI Studio metadata, or plaintext credentials. It SHALL provide setup, authentication and MFA challenge completion, overview, unified hosts and certificates, access lists, users and permissions, audit, settings, account security, and persistent system health. Relationship controls SHALL present human-readable resource names rather than requiring operators to copy or paste resource IDs.
+  CI and release builders SHALL compile the maintained React source with locked npm dependencies. Generated assets SHALL stay out of Git. Wheels and source distributions SHALL contain the compiled UI. The OCI runtime SHALL install a verified wheel. Distribution installation, deployment and operation SHALL NOT require Node.js or npm. The UI SHALL use authenticated Portwyrm APIs only and SHALL NOT ship mock stores, seeded demo identities, simulated reconciliation state, AI Studio metadata, or plaintext credentials. It SHALL provide setup, authentication and MFA challenge completion, overview, unified hosts and certificates, access lists, users and permissions, audit, settings, account security, and persistent system health. Relationship controls SHALL present human-readable resource names rather than requiring operators to copy or paste resource IDs.
 spec_kind: "normative"
 adr_ids:
   - "adr:1001"
