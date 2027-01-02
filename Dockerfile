@@ -1,3 +1,20 @@
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim-trixie AS wheel
+COPY --from=ghcr.io/astral-sh/uv:0.8.4 /uv /usr/local/bin/uv
+WORKDIR /build
+COPY pyproject.toml uv.lock README.md LICENSE setup.py ./
+COPY src/ src/
+COPY --from=frontend /build/src/portwyrm/uix/static/ src/portwyrm/uix/static/
+COPY scripts/check_ui_distribution.py scripts/
+RUN uv build && python scripts/check_ui_distribution.py dist \
+    && uv export --frozen --no-dev --no-emit-project --no-hashes -o dist/runtime.txt
+
 FROM python:3.12-slim-trixie
 
 ARG OCI_REVISION=unknown
@@ -27,11 +44,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY . /app
+COPY deploy/ /app/deploy/
 # Supply locked runtime requirements explicitly so uv accepts pinned transitive
 # prereleases without enabling prereleases globally.
-RUN uv export --frozen --no-dev --no-emit-project --no-hashes -o /tmp/runtime.txt \
-    && uv pip install --system --no-cache -r /tmp/runtime.txt "pip==26.1.2" "certbot==5.9.0" "certbot-dns-namecheap==1.0.0" "setuptools<81" . \
+RUN --mount=type=bind,from=wheel,source=/build/dist,target=/dist \
+    uv pip install --system --no-cache -r /dist/runtime.txt "pip==26.1.2" "certbot==5.9.0" "certbot-dns-namecheap==1.0.0" "setuptools<81" /dist/*.whl \
     && certbot plugins --authenticators | grep -F dns-namecheap
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf

@@ -1,0 +1,15 @@
+name: Build operator UI
+description: Compile the locked frontend for source tests and distribution
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.0.0
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - run: npm ci
+      shell: bash
+      working-directory: frontend
+    - run: npm run build
+      shell: bash
+      working-directory: frontend

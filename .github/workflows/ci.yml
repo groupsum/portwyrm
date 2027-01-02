@@ -24,16 +24,11 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --dev --locked
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-        working-directory: frontend
-      - run: npm run build
-        working-directory: frontend
-      - run: git diff --exit-code -- src/portwyrm/uix/static
+      - uses: ./.github/actions/build-ui
+      - name: Keep generated assets out of Git
+        run: test -z "$(git ls-files -- src/portwyrm/uix/static)"
+      - run: uv build
+      - run: uv run python scripts/check_ui_distribution.py dist
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
