@@ -6,6 +6,7 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import secrets
 import socket
 import socketserver
@@ -606,6 +607,12 @@ def test_s1_real_http_websocket_cache_redirect_dead_tcp_and_udp() -> None:
         control_ui = _http(api_port, "127.0.0.1", "/ui/")
         assert control_ui[0] == 200
         assert b"Portwyrm Control Plane" in control_ui[2]
+        _docker("exec", container, "sh", "-c", "! command -v node && ! command -v npm")
+        assets = re.findall(rb'(?:src|href)="(/ui/assets/[^"]+)"', control_ui[2])
+        assert {url.rsplit(b".", 1)[-1] for url in assets} >= {b"js", b"css"}
+        for url in assets:
+            status, _, body = _http(api_port, "127.0.0.1", url.decode())
+            assert status == 200 and body
         _wait_http_connection_closed(http_port, "127.0.0.1", "/ui/")
         login = _json_request(
             f"http://127.0.0.1:{api_port}/api/tokens",

@@ -13,3 +13,7 @@ tests
 dist
 build
 frontend/node_modules
+src/portwyrm/uix/static/
+frontend/test-results
+release-dist-*
+src/*.egg-info

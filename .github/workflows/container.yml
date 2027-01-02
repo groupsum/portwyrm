@@ -40,6 +40,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --dev --locked
+      - uses: ./.github/actions/build-ui
       - name: Exercise live PostgreSQL restart persistence
         env:
           PORTWYRM_RUN_DATABASE_TESTS: "1"

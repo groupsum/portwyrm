@@ -10,7 +10,7 @@ gates, not schedule estimates.
 
 | Sequence | Release | Scope and exit gate |
 |---|---|
-| `S0` | `0.1.x-alpha` | composed CLI, API, no-build UIX, bootstrap, health, memory/SQLite, container baseline |
+| `S0` | `0.1.x-alpha` | composed CLI, API, precompiled UIX, bootstrap, health, memory/SQLite, container baseline |
 | `S1` | `0.2.x-alpha` | real proxy/redirect/dead/stream/access-list protocols and safe Nginx reconciliation |
 | `S2` | `0.3.x-alpha` | durable passwords, users, permissions, tokens, logout, profiles, permission-aware UIX |
 | `S3` | `0.4.x-alpha` | custom certificates, production ACME, DNS providers, TLS attachment, renewal and recovery |

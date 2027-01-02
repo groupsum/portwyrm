@@ -14,7 +14,7 @@ uv sync --dev --locked
 uv run pytest tests/runtime/test_operator_cli_errors.py
 ```
 
-For UI changes, use Node.js 22 and run the following from `frontend/`.
+Before running the UI, full test suite or `uv build`, use Node.js 22 in `frontend/`.
 
 ```sh
 npm ci
@@ -23,8 +23,9 @@ npx playwright install --with-deps chromium
 npm run test:a11y
 ```
 
-Review the generated assets under `src/portwyrm/uix/static`. CI checks that
-rebuilding them leaves no diff. Run the remaining checks from the root.
+Commit frontend source, public assets and lockfile changes. Leave the generated
+`src/portwyrm/uix/static/` directory ignored. CI builds it from scratch and
+checks the wheel and sdist. Run the remaining checks from the root.
 
 ```sh
 uv run ruff check .
