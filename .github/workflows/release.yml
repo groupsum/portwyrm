@@ -20,8 +20,7 @@ jobs:
       sha: ${{ steps.resolve.outputs.sha }}
       publish: ${{ steps.resolve.outputs.publish }}
     steps:
-      - if: inputs.release_tag != ''
-        uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -55,15 +54,11 @@ jobs:
             printf 'sha=%s\n' "$sha"
             printf 'publish=%s\n' "$publish"
           } >> "$GITHUB_OUTPUT"
-
-  frontend:
-    needs: source
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ needs.source.outputs.sha }}
-          persist-credentials: false
+      - name: Select the verified recovery commit
+        if: inputs.release_tag != ''
+        env:
+          VERIFIED_SHA: ${{ steps.resolve.outputs.sha }}
+        run: git checkout --detach "$VERIFIED_SHA"
       # A pre-migration recovery tag already contains its original UI.
       - if: inputs.release_tag == '' || hashFiles('src/portwyrm/uix/static/index.html') == ''
         uses: ./.github/actions/build-ui
@@ -74,7 +69,7 @@ jobs:
           if-no-files-found: error
 
   verify:
-    needs: [source, frontend]
+    needs: source
     runs-on: ubuntu-latest
     strategy:
       matrix:
