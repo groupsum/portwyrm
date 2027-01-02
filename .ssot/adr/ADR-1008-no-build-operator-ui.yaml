@@ -3,19 +3,23 @@ kind: "adr"
 id: "adr:1008"
 number: 1008
 slug: "no-build-operator-ui"
-title: "No-build operator UI delivery"
+title: "Build the operator UI for Node-free distribution"
 status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "Context: operators require an NPM-class UI without installing Node.js or npm. Decision: package standards-based HTML, CSS, and browser JavaScript as versioned Python package assets served by the control plane and embedded in the OCI image. Consequences: development and deployment remain uv/Python based; the UI stays API-driven, CSP-compatible, accessible, and cache-versioned."
+summary: "Operators install and run Portwyrm without Node.js or npm. Maintain React source, public assets and the npm lockfile in Git. Build the UI with npm ci and npm run build in CI and release builders. Exclude generated output from version control. Package the compiled HTML, CSS, browser JavaScript and icons in wheels and source distributions. Install a verified wheel in the OCI runtime. The UI remains API-driven, CSP-compatible, accessible and cache-versioned."
 supersedes: []
 superseded_by: []
 status_notes:
   -
-    status: "accepted"
-    note: "Accepted for the Portwyrm T1 and T2 delivery boundaries."
     at: "2026-07-13T23:15:21Z"
+    note: "Accepted for the Portwyrm T1 and T2 delivery boundaries."
+    status: "accepted"
+  -
+    status: "accepted"
+    note: "Separate source builds from installation and runtime."
+    at: "2027-01-01T11:42:57Z"
 references: []
 body: |-
-  Context: operators require an NPM-class UI without installing Node.js or npm. Decision: package standards-based HTML, CSS, and browser JavaScript as versioned Python package assets served by the control plane and embedded in the OCI image. Consequences: development and deployment remain uv/Python based; the UI stays API-driven, CSP-compatible, accessible, and cache-versioned.
+  Operators install and run Portwyrm without Node.js or npm. Maintain React source, public assets and the npm lockfile in Git. Build the UI with npm ci and npm run build in CI and release builders. Exclude generated output from version control. Package the compiled HTML, CSS, browser JavaScript and icons in wheels and source distributions. Install a verified wheel in the OCI runtime. The UI remains API-driven, CSP-compatible, accessible and cache-versioned.
