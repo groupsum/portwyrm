@@ -363,6 +363,67 @@ test('login and authenticated operator surfaces pass automated WCAG checks', asy
   await discardButton.click();
   await expect(hostName).toHaveCount(0);
 
+  await test.step('host domain copy feedback follows the clipboard result', async () => {
+    await page.route('**/api/nginx/proxy-hosts', route => route.fulfill({json: [{
+      id: 301,
+      domain_names: ['primary.example.test', 'alias.example.test'],
+      forward_scheme: 'http',
+      forward_host: '127.0.0.1',
+      forward_port: 9,
+      enabled: 1,
+    }]}));
+    await page.goto('/ui/hosts');
+    const row = page.getByRole('row').filter({has: page.getByRole('link', {name: 'primary.example.test'})});
+    const copyOne = row.getByRole('button', {name: 'Copy source domain primary.example.test'});
+    const copyAll = row.getByTitle('Copy all domains to clipboard');
+    const copiedOne = copyOne.locator('svg.lucide-check');
+    const copiedAll = copyAll.getByText('Copied!', {exact: true});
+    const copyError = page.getByRole('status').filter({
+      hasText: 'Unable to copy routing domains. Select the domain text to copy it manually.',
+    });
+
+    for (const clipboard of ['denied', 'missing']) {
+      await page.evaluate(mode => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: mode === 'missing' ? undefined : {
+            writeText: () => Promise.reject(new Error('Clipboard access denied')),
+          },
+        });
+      }, clipboard);
+      for (const [button, indicator] of [[copyOne, copiedOne], [copyAll, copiedAll]]) {
+        await button.click();
+        await expect(indicator).toHaveCount(0);
+        await expect(copyError).toBeVisible();
+        await copyError.getByRole('button', {name: 'Dismiss notification'}).click();
+      }
+    }
+
+    for (const [button, indicator, expectedText] of [
+      [copyOne, copiedOne, 'primary.example.test'],
+      [copyAll, copiedAll, 'primary.example.test, alias.example.test'],
+    ]) {
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {writeText: text => new Promise(resolve => {
+            window.hostClipboardWrite = {text, resolve};
+          })},
+        });
+      });
+      await button.click();
+      await expect.poll(() => page.evaluate(() => window.hostClipboardWrite?.text)).toBe(expectedText);
+      await expect(indicator).toHaveCount(0);
+      await page.evaluate(() => {
+        window.hostClipboardWrite.resolve();
+        delete window.hostClipboardWrite;
+        delete navigator.clipboard;
+      });
+      await expect(indicator).toBeVisible();
+    }
+    await page.unroute('**/api/nginx/proxy-hosts');
+  });
+
   const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'portwyrm_csrf');
   expect(csrf).toBeTruthy();
   const created = await page.request.post('/api/nginx/proxy-hosts', {
